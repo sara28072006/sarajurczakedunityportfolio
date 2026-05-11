@@ -1,0 +1,1548 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduAir — ITALIANO · Città 360°</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+:root{
+  --bg:#fdf6ec;--card:#fff;--card2:#fdf0e0;
+  --terra:#b5341c;--terra2:#d44a2a;--dim:rgba(181,52,28,.1);
+  --gold:#c9922a;--gold2:#f0c060;--gdim:rgba(201,146,42,.12);
+  --sky:#3a7fc0;--olive:#4a7a30;
+  --muted:#7a5a45;--text:#2a1508;--border:rgba(181,52,28,.14);
+  --success:#2e7d5a;--warn:#c0780a;--danger:#b02020;
+  --night:#0d0820;--night2:#160f35;--nb:rgba(120,90,255,.22);
+  --sh:0 6px 28px rgba(26,14,5,.14);--shlg:0 20px 60px rgba(26,14,5,.22);
+}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--text);font-family:'Lato',sans-serif;display:flex;flex-direction:column;transition:background .7s,color .7s;}
+body.night{--bg:#0d0820;--card:#160f35;--card2:#120b2e;--text:#e8e0ff;--border:rgba(120,90,255,.2);--muted:#9080bb;background:#0d0820;color:#e8e0ff;}
+
+/* STARS */
+#sf{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1s;}
+body.night #sf{opacity:1;}
+
+/* IT BG */
+.ibg{position:fixed;inset:0;z-index:0;background:url('https://images.unsplash.com/photo-1534430480872-3498386e7856?auto=format&fit=crop&w=1800&q=70') center/cover;opacity:0;transition:opacity .8s;pointer-events:none;}
+.idim{position:fixed;inset:0;z-index:0;background:rgba(253,246,236,.92);opacity:0;transition:opacity .8s,background .7s;pointer-events:none;}
+.ibg.on,.idim.on{opacity:1;}
+body.night .idim.on{background:rgba(13,8,32,.90);}
+
+/* HEADER — Senate/Apollo unified style */
+.app-header{display:flex;justify-content:space-between;align-items:center;padding:12px 28px;background:rgba(10,5,2,.88);backdrop-filter:blur(24px);border-bottom:1px solid rgba(201,146,42,.12);flex-shrink:0;position:relative;z-index:200;}
+body.night .app-header{background:rgba(5,3,14,.92);}
+body.light .app-header{background:rgba(255,250,245,.97);border-bottom-color:rgba(181,52,28,.14);}
+.brand{font-family:'DM Mono',monospace;font-size:15px;letter-spacing:4px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:14px;background:linear-gradient(135deg,var(--gold2),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.brand-sub{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:3px;border-left:1px solid rgba(201,146,42,.3);padding-left:14px;-webkit-text-fill-color:var(--muted);}
+body.light .brand{background:linear-gradient(135deg,var(--terra),var(--terra2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+/* CAREER BAR */
+.career-balance-wrap{display:flex;align-items:center;gap:12px;}
+.cb-meter{width:180px;display:flex;flex-direction:column;gap:7px;}
+.cb-labels{display:flex;justify-content:space-between;font-family:'DM Mono',monospace;font-size:8px;letter-spacing:1.5px;color:var(--muted);}
+.cb-track{height:3px;background:linear-gradient(90deg,var(--danger) 0%,rgba(255,255,255,.06) 50%,var(--gold) 100%);border-radius:3px;position:relative;}
+.cb-indicator{position:absolute;top:50%;transform:translate(-50%,-50%);width:11px;height:11px;background:#fff;border-radius:50%;transition:left 1s cubic-bezier(.16,1,.3,1);box-shadow:0 0 10px rgba(201,146,42,.7);}
+/* HEADER RIGHT */
+.header-right{display:flex;align-items:center;gap:6px;}
+.hdr-btn{background:transparent;border:1px solid rgba(201,146,42,.2);border-radius:50%;width:38px;height:38px;display:flex;align-items:center;justify-content:center;color:var(--text);cursor:pointer;transition:all .3s;}
+.hdr-btn:hover{background:rgba(255,255,255,.08);border-color:rgba(201,146,42,.5);}
+.hdr-btn.active{background:rgba(255,255,255,.15);color:var(--gold2);border-color:var(--gold);}
+body.light .hdr-btn{border-color:rgba(181,52,28,.2);color:var(--text);}
+body.light .hdr-btn:hover{background:rgba(181,52,28,.06);}
+/* Stars pill kept */
+.pill{display:flex;align-items:center;gap:5px;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:700;font-family:'DM Mono',monospace;}
+.pill-s{background:rgba(201,146,42,.12);border:1.5px solid rgba(201,146,42,.3);color:var(--gold);}
+.pill-p{background:rgba(181,52,28,.85);color:#fff;font-size:11px;}
+/* WAR ROOM BAR */
+#war-room-bar{position:fixed;bottom:0;left:0;right:0;height:40px;background:rgba(10,5,2,.92);backdrop-filter:blur(24px);border-top:1px solid rgba(201,146,42,.1);display:none;align-items:center;justify-content:space-between;padding:0 28px;z-index:300;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;}
+#war-room-bar.visible{display:flex;}
+body.light #war-room-bar{background:rgba(255,250,245,.97);border-top-color:rgba(181,52,28,.12);}
+.wb-news{color:var(--muted);overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:65%;display:flex;align-items:center;gap:8px;}
+.wb-consequence{color:var(--gold);}
+/* CHAT FABS */
+.chat-fab{position:fixed;bottom:26px;z-index:900;width:50px;height:50px;border-radius:50%;display:none;align-items:center;justify-content:center;cursor:pointer;transition:all .3s cubic-bezier(.16,1,.3,1);border:none;}
+.chat-fab:hover{transform:scale(1.1) translateY(-3px);}
+.chat-fab.visible{display:flex;animation:fadeInUp .5s;}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+#fab-instructor{right:26px;background:var(--gold);color:#1a0800;box-shadow:0 0 20px rgba(201,146,42,.35);}
+#fab-peer{right:88px;background:rgba(22,15,53,.95);color:var(--text);border:1px solid rgba(201,146,42,.25);}
+body.light #fab-peer{background:rgba(253,246,236,.97);color:var(--text);border:1px solid rgba(181,52,28,.2);}
+/* DRAG WINDOWS */
+.drag-window{position:fixed;background:rgba(16,10,6,.96);backdrop-filter:blur(30px);border:1px solid rgba(201,146,42,.22);border-radius:16px;box-shadow:0 0 30px rgba(201,146,42,.06),0 32px 64px rgba(0,0,0,.8);z-index:1000;opacity:0;pointer-events:none;transition:all .3s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;width:320px;transform:translateY(20px) scale(.95);color:var(--text);}
+.drag-window.open{opacity:1;pointer-events:auto;transform:translateY(0) scale(1);}
+body.light .drag-window{background:rgba(255,250,245,.98);border-color:rgba(181,52,28,.18);}
+.drag-header{padding:13px 15px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(201,146,42,.12);cursor:grab;user-select:none;}
+.drag-header:active{cursor:grabbing;}
+.drag-header-info{display:flex;align-items:center;gap:10px;}
+.dh-avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;background:rgba(201,146,42,.12);color:var(--gold);position:relative;}
+.dh-dot{position:absolute;bottom:-2px;right:-2px;width:8px;height:8px;border-radius:50%;border:2px solid rgba(16,10,6,1);}
+body.light .dh-dot{border-color:#fff;}
+.comms-body{height:190px;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth;}
+.msg-wrap{display:flex;flex-direction:column;gap:4px;max-width:85%;}
+.msg-wrap.recv{align-self:flex-start;}
+.msg-wrap.sent{align-self:flex-end;align-items:flex-end;}
+.msg{padding:9px 13px;font-size:12px;line-height:1.5;}
+.msg.recv{background:rgba(201,146,42,.09);border-radius:13px 13px 13px 4px;}
+body.light .msg.recv{background:rgba(181,52,28,.07);}
+.msg.sent{border-radius:13px 13px 4px 13px;background:var(--gold);color:#1a0800;font-weight:600;}
+.comms-footer{padding:12px 15px;border-top:1px solid rgba(201,146,42,.1);display:flex;gap:8px;align-items:center;}
+.comms-input{flex-grow:1;background:rgba(201,146,42,.05);border:1px solid transparent;border-radius:999px;padding:8px 12px;font-size:12px;outline:none;color:var(--text);font-family:'Lato',sans-serif;transition:.2s;}
+.comms-input:focus{border-color:rgba(201,146,42,.3);}
+body.light .comms-input{background:rgba(181,52,28,.05);color:var(--text);}
+.comms-send-btn{background:var(--gold);color:#1a0800;border:none;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;transition:transform .2s;}
+.comms-send-btn:hover{transform:scale(1.1);}
+.close-btn{background:rgba(255,255,255,.06);border:none;color:var(--muted);cursor:pointer;font-size:11px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:.2s;}
+.close-btn:hover{background:rgba(255,255,255,.12);color:var(--text);}
+/* AUDIO PANEL */
+#audio-panel{top:80px;right:26px;}
+.audio-controls{display:flex;flex-direction:column;gap:12px;padding:15px;}
+.audio-select{width:100%;padding:9px 12px;background:rgba(201,146,42,.05);border:1px solid rgba(201,146,42,.2);border-radius:10px;color:var(--text);font-family:'Lato',sans-serif;font-size:12px;outline:none;cursor:pointer;-webkit-appearance:none;}
+body.light .audio-select{background:rgba(181,52,28,.04);border-color:rgba(181,52,28,.18);color:var(--text);}
+.vol-row{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:11px;}
+.vol-slider{flex-grow:1;accent-color:var(--gold);cursor:pointer;}
+/* RIBBON */
+#call-ribbon{position:fixed;top:80px;right:26px;z-index:400;display:flex;flex-direction:column;gap:7px;pointer-events:none;}
+.ribbon-chip{background:rgba(16,10,6,.97);backdrop-filter:blur(10px);border:1px solid rgba(201,146,42,.25);border-radius:999px;padding:6px 13px;font-size:10px;font-family:'DM Mono',monospace;color:var(--text);display:flex;align-items:center;gap:7px;animation:fadeInRight .5s;}
+@keyframes fadeInRight{from{transform:translateX(80px);opacity:0}to{transform:translateX(0);opacity:1}}
+.ribbon-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+/* AUTOSAVE TOAST */
+#autosave-toast{position:fixed;bottom:20px;left:20px;background:rgba(16,10,6,.97);backdrop-filter:blur(10px);border:1px solid rgba(201,146,42,.25);padding:6px 14px;border-radius:999px;font-size:10px;font-family:'DM Mono',monospace;color:var(--gold);opacity:0;transition:opacity .4s;z-index:9999;pointer-events:none;letter-spacing:1px;}
+
+/* MAIN CONTENT AREA */
+#app{flex:1;overflow:hidden;position:relative;z-index:10;display:flex;flex-direction:column;}
+
+/* ══ COVER — FULLSCREEN ══ */
+#menu{
+  flex:1;overflow-y:auto;
+  position:relative;
+  display:flex;flex-direction:column;
+}
+/* Rome night cover photo — dark mode default */
+#menu::before{
+  content:'';position:absolute;inset:0;z-index:0;
+  background:url('https://images.unsplash.com/photo-1552832230-c0197dd311b5?auto=format&fit=crop&w=1800&q=80') center/cover no-repeat;
+  transition:opacity .7s;
+}
+/* Night toggle → deeper Rome night */
+body.night #menu::before{
+  background:url('https://images.unsplash.com/photo-1529260830199-42c24126f198?auto=format&fit=crop&w=1800&q=80') center/cover no-repeat;
+}
+/* Light mode → Tuscany day */
+body.light #menu::before{
+  background:url('https://images.unsplash.com/photo-1534430480872-3498386e7856?auto=format&fit=crop&w=1800&q=80') center/cover no-repeat;
+}
+/* Gradient overlay — cinematic */
+#menu::after{
+  content:'';position:absolute;inset:0;z-index:1;
+  background:linear-gradient(
+    180deg,
+    rgba(10,5,0,.65) 0%,
+    rgba(20,10,2,.4) 30%,
+    rgba(20,10,2,.55) 65%,
+    rgba(10,5,0,.88) 100%
+  );
+}
+body.night #menu::after{
+  background:linear-gradient(
+    180deg,
+    rgba(5,3,18,.75) 0%,
+    rgba(10,5,30,.5) 30%,
+    rgba(10,5,30,.65) 65%,
+    rgba(5,3,18,.92) 100%
+  );
+}
+/* Night vignette */
+.vignette{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  opacity:0;transition:opacity .8s;
+  background:radial-gradient(ellipse at 50% 50%,transparent 40%,rgba(5,3,18,.82) 100%);
+}
+body.night .vignette{opacity:1;}
+
+.menu-inner{
+  position:relative;z-index:3;
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 24px 56px;min-height:100%;
+}
+/* ── HERO ── */
+.hero{text-align:center;margin-bottom:44px;}
+.hero-eyebrow{
+  font-family:'DM Mono',monospace;font-size:11px;font-weight:500;
+  letter-spacing:4px;text-transform:uppercase;
+  color:rgba(255,255,255,.5);margin-bottom:18px;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.hero-eyebrow::before,.hero-eyebrow::after{content:'';width:32px;height:1px;background:rgba(255,255,255,.25);}
+/* Italian flag gradient title */
+.hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(36px,7vw,82px);
+  line-height:1.05;margin-bottom:14px;
+  letter-spacing:-1px;
+  background:linear-gradient(
+    90deg,
+    #ffffff 0%,
+    #e8f5e0 15%,
+    #009246 30%,
+    #ffffff 50%,
+    #cf2734 70%,
+    #f5c0c4 85%,
+    #ffffff 100%
+  );
+  background-size:200% auto;
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+  animation:flagFlow 5s linear infinite;
+  filter:drop-shadow(0 2px 20px rgba(0,0,0,.4));
+}
+@keyframes flagFlow{to{background-position:200% center;}}
+.hero h1 em{font-style:italic;}
+.hero-sub{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(14px,2vw,19px);
+  font-style:italic;
+  color:rgba(255,255,255,.72);
+  margin-bottom:10px;
+  letter-spacing:.5px;
+}
+.hero p{font-size:14px;color:rgba(255,255,255,.5);line-height:1.7;max-width:420px;margin:0 auto;}
+@keyframes fl{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+
+/* ── MODULE CARDS ── */
+.mgrid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:20px;
+  width:100%;max-width:960px;
+}
+@media(max-width:700px){.mgrid{grid-template-columns:1fr;}}
+.mc{
+  background:rgba(255,252,248,.1);
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1.5px solid rgba(255,255,255,.18);
+  border-radius:22px;padding:28px 22px;cursor:pointer;
+  transition:.3s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 8px 32px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.15);
+  position:relative;overflow:hidden;text-align:center;
+}
+.mc::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);}
+.mc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#009246,#fff,#cf2734);transform:scaleX(0);transition:.3s;transform-origin:left;border-radius:0 0 22px 22px;}
+.mc:hover:not(.locked){transform:translateY(-7px) scale(1.02);border-color:rgba(255,255,255,.35);box-shadow:0 20px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.2);}
+.mc:hover:not(.locked)::after{transform:scaleX(1);}
+.mc.locked{opacity:.4;cursor:not-allowed;}
+.mc.done{border-color:rgba(46,200,100,.4);box-shadow:0 8px 32px rgba(0,0,0,.35),0 0 20px rgba(46,200,100,.08);}
+.mc.done .ck{display:flex;}
+.ck{display:none;position:absolute;top:12px;right:13px;width:22px;height:22px;border-radius:50%;background:var(--success);color:#fff;font-size:11px;font-weight:800;align-items:center;justify-content:center;}
+.mn{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.4);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;}
+.me{font-size:44px;display:block;margin-bottom:14px;filter:drop-shadow(0 4px 12px rgba(0,0,0,.4));}
+.mt{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:#fff;margin-bottom:8px;text-shadow:0 2px 10px rgba(0,0,0,.3);}
+.md{font-size:12px;color:rgba(255,255,255,.55);line-height:1.6;}
+.mc-tags{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:12px;}
+.mct{font-size:10px;font-weight:700;padding:3px 9px;border-radius:5px;background:rgba(255,255,255,.12);color:rgba(255,255,255,.8);border:1px solid rgba(255,255,255,.15);}
+.mlock{position:absolute;inset:0;background:rgba(5,3,18,.75);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border-radius:20px;backdrop-filter:blur(4px);font-size:11px;font-weight:800;letter-spacing:1px;color:rgba(255,255,255,.4);}
+
+/* BUTTONS */
+.btn{padding:10px 20px;border-radius:11px;font-weight:700;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;border:none;font-family:'Lato',sans-serif;transition:.2s;}
+.btn-p{background:linear-gradient(135deg,var(--terra),var(--terra2));color:#fff;}
+.btn-p:hover:not(:disabled){filter:brightness(1.1);transform:translateY(-1px);}
+.btn-p:disabled{opacity:.35;cursor:not-allowed;}
+.btn-o{background:transparent;border:1.5px solid var(--border);color:var(--text);}
+.btn-o:hover:not(:disabled){background:var(--dim);}
+.btn-o:disabled{opacity:.3;cursor:not-allowed;}
+.btn-g{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#fff;}
+.btn-g:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:8px;}
+.btn-suc{background:var(--success);color:#fff;}
+
+/* MODULE WRAP */
+.mw{display:none;flex:1;flex-direction:column;overflow:hidden;}
+.mw.on{display:flex;}
+.mhdr{background:rgba(253,246,236,.97);backdrop-filter:blur(16px);border-bottom:2px solid var(--border);padding:11px 22px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;transition:background .7s;}
+body.night .mhdr{background:rgba(22,15,53,.97);}
+.mhdr-t{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--terra);}
+.mbody{flex:1;overflow-y:auto;padding:28px 22px 60px;max-width:960px;margin:0 auto;width:100%;}
+
+/* SECTION CARD */
+.sc{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:28px;margin-bottom:22px;box-shadow:var(--sh);}
+body.night .sc{background:var(--card);}
+.stag{display:inline-block;background:var(--terra);color:#fff;font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:5px 11px;border-radius:6px;margin-bottom:13px;font-family:'DM Mono',monospace;}
+.stitle{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--text);margin-bottom:7px;line-height:1.3;}
+.sdesc{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px;}
+.snav{display:flex;justify-content:space-between;align-items:center;padding-top:18px;border-top:1.5px solid var(--border);margin-top:20px;gap:10px;flex-wrap:wrap;}
+.pbar{height:5px;background:rgba(181,52,28,.1);border-radius:3px;margin-bottom:22px;overflow:hidden;}
+.pfill{height:100%;background:linear-gradient(90deg,var(--terra),var(--gold));border-radius:3px;transition:width .5s cubic-bezier(.16,1,.3,1);}
+
+/* ══ 360 SPHERE ══ */
+#sw{position:relative;width:100%;border-radius:18px;overflow:hidden;border:2px solid var(--border);box-shadow:var(--shlg);background:#0d0820;}
+#sw::after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:16px;}
+#sc{display:block;width:100%;height:100%;cursor:grab;}
+#sc:active{cursor:grabbing;}
+.sb{position:absolute;top:12px;left:12px;background:rgba(13,8,32,.88);backdrop-filter:blur(10px);border:1.5px solid rgba(240,192,96,.5);border-radius:100px;padding:6px 13px;font-size:11px;font-weight:700;color:var(--gold2);display:flex;align-items:center;gap:7px;pointer-events:none;z-index:3;font-family:'DM Mono',monospace;}
+.sbdot{width:7px;height:7px;border-radius:50%;background:var(--gold2);animation:bl 2s infinite;}
+@keyframes bl{0%,100%{opacity:1;}50%{opacity:.25;}}
+.sctrl{position:absolute;top:12px;right:12px;display:flex;gap:7px;z-index:3;}
+.scb{background:rgba(13,8,32,.85);backdrop-filter:blur(10px);border:1.5px solid rgba(255,255,255,.18);border-radius:9px;padding:6px 12px;font-size:11px;font-weight:700;color:#fff;cursor:pointer;transition:.2s;font-family:'Lato',sans-serif;}
+.scb:hover{background:rgba(181,52,28,.65);}
+.scb.na{background:rgba(80,55,200,.7);border-color:rgba(120,90,255,.5);}
+.sh{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(13,8,32,.78);backdrop-filter:blur(8px);border:1.5px solid rgba(240,192,96,.4);border-radius:13px;padding:13px 20px;text-align:center;color:#fff;pointer-events:none;z-index:2;transition:opacity .8s;}
+.sh p{font-size:13px;font-weight:700;margin-bottom:3px;}
+.sh small{font-size:10px;color:rgba(255,255,255,.5);}
+/* Hotspot markers */
+.hm{position:absolute;transform:translate(-50%,-50%);z-index:5;pointer-events:all;cursor:pointer;}
+.hr2{width:36px;height:36px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:16px;transition:.2s;animation:ha 2.2s ease-in-out infinite;}
+.hr2:hover{transform:scale(1.18);}
+.hr2.day{background:rgba(201,146,42,.92);box-shadow:0 0 0 7px rgba(201,146,42,.22);}
+.hr2.night-h{background:rgba(90,60,230,.92);box-shadow:0 0 0 7px rgba(90,60,230,.22);}
+.hr2.done-h{opacity:.45;}
+@keyframes ha{0%,100%{transform:scale(1);}50%{transform:scale(1.08);}}
+.hl{position:absolute;top:44px;left:50%;transform:translateX(-50%);background:rgba(13,8,32,.9);color:#fff;border-radius:7px;padding:3px 9px;font-size:10px;font-weight:700;white-space:nowrap;pointer-events:none;}
+/* Visited row */
+.vr{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px;align-items:center;}
+.vd{font-size:19px;opacity:.22;transition:.3s;}
+.vd.lit{opacity:1;}
+
+/* ══ POPUP OVERLAY ══ */
+.pop-bg{position:fixed;inset:0;z-index:499;background:rgba(26,14,5,.6);display:none;}
+.pop-bg.on{display:block;}
+.pop{position:fixed;z-index:500;top:50%;left:50%;transform:translate(-50%,-50%) scale(.9);background:var(--card);border:2px solid var(--terra);border-radius:22px;padding:26px;width:min(460px,94vw);max-height:90vh;overflow-y:auto;box-shadow:var(--shlg);display:none;opacity:0;transition:opacity .22s,transform .22s;}
+.pop.on{display:block;opacity:1;transform:translate(-50%,-50%) scale(1);}
+body.night .pop{background:var(--card);border-color:rgba(120,90,255,.5);}
+.pop-x{position:absolute;top:10px;right:12px;background:none;border:none;font-size:21px;cursor:pointer;color:var(--muted);}
+.pop-hdr{display:flex;align-items:center;gap:13px;margin-bottom:13px;padding-bottom:13px;border-bottom:1.5px solid var(--border);}
+.phe{font-size:34px;}
+.php{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--terra);}
+.phi{font-size:11px;color:var(--gold);font-weight:700;font-family:'DM Mono',monospace;letter-spacing:.5px;margin-top:2px;}
+.pop-desc{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.6;font-style:italic;}
+
+/* ══ VOCAB TABLE ══ */
+.vt{width:100%;border-collapse:collapse;margin-bottom:14px;}
+.vt tr{border-bottom:1px solid rgba(181,52,28,.08);}
+.vt td{padding:8px 5px;font-size:13px;}
+.vt td:first-child{font-weight:700;color:var(--terra);font-size:14px;font-family:'Playfair Display',serif;}
+.vt td:last-child{text-align:right;}
+.spk{background:none;border:none;cursor:pointer;font-size:16px;transition:.2s;}
+.spk:hover{transform:scale(1.2);}
+
+/* ══ TASK MECHANICS ══ */
+
+/* -- QUIZ (mini) -- */
+.task-box{background:rgba(181,52,28,.05);border:1.5px solid rgba(181,52,28,.15);border-radius:13px;padding:16px;margin-bottom:14px;}
+body.night .task-box{background:rgba(181,52,28,.1);}
+.task-label{font-size:10px;font-weight:700;color:var(--terra);letter-spacing:2px;text-transform:uppercase;margin-bottom:9px;font-family:'DM Mono',monospace;display:flex;align-items:center;gap:8px;}
+.task-q{font-size:14px;font-weight:700;margin-bottom:12px;color:var(--text);line-height:1.5;}
+.mini-opts{display:flex;flex-direction:column;gap:7px;}
+.mopt{padding:9px 13px;background:var(--card);border:1.5px solid var(--border);border-radius:10px;cursor:pointer;font-size:13px;font-weight:600;color:var(--text);font-family:'Lato',sans-serif;transition:.2s;text-align:left;}
+.mopt:hover:not(:disabled){border-color:var(--terra);background:var(--dim);}
+.mopt.ok{background:rgba(46,125,90,.1);border-color:var(--success);color:var(--success);}
+.mopt.err{background:rgba(176,32,32,.08);border-color:var(--danger);color:var(--danger);}
+.task-fb{font-size:12px;font-weight:700;margin-top:9px;padding:8px 12px;border-radius:8px;display:none;}
+.task-fb.ok{background:rgba(46,125,90,.1);color:var(--success);}
+.task-fb.err{background:rgba(176,32,32,.08);color:var(--danger);}
+
+/* -- SHOPPING LIST -- */
+.shop-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.shop-row{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--card);border:1.5px solid var(--border);border-radius:12px;cursor:pointer;transition:.2s;user-select:none;}
+.shop-row:hover{border-color:var(--terra);}
+.shop-row.checked{background:rgba(46,125,90,.08);border-color:var(--success);}
+.shop-row.wrong-item{background:rgba(176,32,32,.07);border-color:var(--danger);}
+.shop-emo{font-size:26px;flex-shrink:0;}
+.shop-name{font-size:14px;font-weight:700;color:var(--text);}
+.shop-it{font-size:12px;color:var(--muted);}
+.shop-cb{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);margin-left:auto;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:.2s;}
+.shop-row.checked .shop-cb{background:var(--success);border-color:var(--success);color:#fff;}
+.shop-list-title{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px;display:flex;align-items:center;gap:8px;font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:1px;}
+.shop-progress{font-size:12px;font-weight:700;color:var(--terra);font-family:'DM Mono',monospace;}
+
+/* -- PHONE CALL -- */
+.phone-wrap{background:linear-gradient(135deg,#0d0820,#1a0f3a);border-radius:18px;padding:24px;text-align:center;margin-bottom:14px;position:relative;overflow:hidden;}
+.phone-rings{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.pring{position:absolute;border-radius:50%;border:2px solid rgba(90,60,230,.35);animation:pr 2s ease-out infinite;}
+.pring:nth-child(1){width:80px;height:80px;}
+.pring:nth-child(2){width:130px;height:130px;animation-delay:.5s;}
+.pring:nth-child(3){width:180px;height:180px;animation-delay:1s;}
+@keyframes pr{0%{opacity:.7;transform:scale(.8);}100%{opacity:0;transform:scale(1.4);}}
+.phone-emo{font-size:52px;position:relative;z-index:2;display:block;margin-bottom:8px;animation:pe 1.5s ease-in-out infinite alternate;}
+@keyframes pe{0%{transform:rotate(-8deg);}100%{transform:rotate(8deg);}}
+.phone-caller{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:#e8e0ff;margin-bottom:4px;}
+.phone-sub{font-size:11px;color:rgba(200,190,255,.5);font-family:'DM Mono',monospace;letter-spacing:1px;}
+.phone-btns{display:flex;gap:20px;justify-content:center;margin-top:18px;}
+.pbtn{width:58px;height:58px;border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;transition:.2s;position:relative;z-index:2;}
+.pbtn:hover{transform:scale(1.1);}
+.pbtn-acc{background:#2e7d3a;box-shadow:0 0 0 8px rgba(46,125,58,.15),0 8px 24px rgba(46,125,58,.4);animation:pa 1.5s ease infinite;}
+@keyframes pa{0%,100%{box-shadow:0 0 0 8px rgba(46,125,58,.15);}50%{box-shadow:0 0 0 18px rgba(46,125,58,.04);}}
+.pbtn-rej{background:#b02020;box-shadow:0 8px 24px rgba(176,32,32,.4);}
+/* Call chat */
+.call-chat{background:rgba(255,255,255,.04);border:1.5px solid rgba(255,255,255,.1);border-radius:14px;padding:14px;margin-bottom:12px;}
+.call-msg{font-size:14px;line-height:1.6;color:#e8e0ff;margin-bottom:8px;font-style:italic;}
+.call-opts-grid{display:flex;flex-direction:column;gap:7px;}
+.copt{padding:10px 14px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.12);border-radius:11px;cursor:pointer;font-size:12px;font-weight:700;color:#e8e0ff;font-family:'Lato',sans-serif;transition:.2s;text-align:left;}
+.copt:hover:not(:disabled){background:rgba(90,60,230,.2);border-color:rgba(120,90,255,.4);}
+.copt.ok{background:rgba(46,125,90,.2);border-color:rgba(46,200,100,.5);color:#a8ffb8;}
+.copt.err{background:rgba(176,32,32,.2);border-color:rgba(255,80,80,.4);color:#ffb3b3;}
+.call-tbar{height:3px;background:rgba(255,255,255,.07);border-radius:2px;margin-bottom:10px;overflow:hidden;}
+.call-tfill{height:100%;background:linear-gradient(90deg,#00e060,#ffe000,#ff3a3a);border-radius:2px;transition:width 1s linear;}
+
+/* -- JOB APPLICATION -- */
+.job-card{background:linear-gradient(135deg,rgba(181,52,28,.06),rgba(201,146,42,.04));border:1.5px solid var(--border);border-radius:14px;padding:18px;margin-bottom:14px;}
+.job-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1.5px solid var(--border);}
+.job-logo{font-size:34px;}
+.job-title{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--terra);}
+.job-sub{font-size:11px;color:var(--muted);}
+.job-reqs{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.job-req{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);}
+.job-req .remo{font-size:18px;}
+.job-form{display:flex;flex-direction:column;gap:10px;}
+.job-input{padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:'Lato',sans-serif;color:var(--text);background:var(--card);outline:none;transition:.2s;width:100%;}
+.job-input:focus{border-color:var(--terra);}
+body.night .job-input{background:rgba(22,15,53,.8);}
+.job-select{padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:'Lato',sans-serif;color:var(--text);background:var(--card);outline:none;transition:.2s;width:100%;cursor:pointer;}
+body.night .job-select{background:rgba(22,15,53,.8);}
+.job-fb{padding:12px 16px;border-radius:12px;font-size:13px;font-weight:700;display:none;margin-top:10px;}
+.job-fb.ok{background:rgba(46,125,90,.1);border:1.5px solid var(--success);color:var(--success);}
+.job-fb.err{background:rgba(176,32,32,.08);border:1.5px solid var(--danger);color:var(--danger);}
+
+/* -- DRAG & DROP ORDER -- */
+.drag-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.drag-item{padding:12px 16px;background:var(--card);border:1.5px solid var(--border);border-radius:12px;cursor:grab;font-size:14px;font-weight:600;display:flex;align-items:center;gap:10px;transition:.2s;user-select:none;}
+.drag-item:hover{border-color:rgba(181,52,28,.3);}
+.drag-item.dragging{opacity:.5;border-color:var(--terra);background:var(--dim);}
+.drag-item.correct-pos{background:rgba(46,125,90,.08);border-color:var(--success);cursor:default;}
+.drag-item.wrong-pos{background:rgba(176,32,32,.06);border-color:var(--danger);}
+.drag-handle{font-size:18px;color:var(--muted);}
+.drag-num{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);background:rgba(181,52,28,.08);padding:2px 7px;border-radius:4px;margin-left:auto;flex-shrink:0;}
+
+/* -- FILL BLANKS -- */
+.fill-sentence{font-size:16px;line-height:2.4;color:var(--text);}
+.blank{display:inline-block;border-bottom:2px solid var(--terra);min-width:80px;padding:0 6px;font-weight:700;color:var(--terra);font-size:15px;outline:none;background:transparent;font-family:'Playfair Display',serif;font-style:italic;text-align:center;transition:.2s;}
+.blank:focus{border-color:var(--gold);}
+.blank.ok{border-color:var(--success);color:var(--success);}
+.blank.err{border-color:var(--danger);color:var(--danger);}
+
+/* RESULT */
+.result{text-align:center;padding:24px 0;}
+.reme{font-size:72px;display:block;margin-bottom:14px;animation:fl 3s ease-in-out infinite;}
+.retitle{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--terra);margin-bottom:7px;}
+.resub{font-size:14px;color:var(--muted);margin-bottom:22px;line-height:1.6;}
+.rescr{display:inline-block;background:var(--gdim);border:2px solid rgba(201,146,42,.3);border-radius:16px;padding:12px 26px;font-family:'DM Mono',monospace;font-size:24px;font-weight:700;color:var(--gold);margin-bottom:22px;}
+.rebtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+
+/* STAR BURST */
+.burst{position:fixed;pointer-events:none;z-index:9999;font-size:26px;animation:bAnim .9s forwards;}
+@keyframes bAnim{0%{opacity:1;transform:translateY(0) scale(1);}100%{opacity:0;transform:translateY(-80px) scale(1.6);}}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-thumb{background:rgba(181,52,28,.18);border-radius:3px;}
+
+/* NIGHT STARS */
+@keyframes twk{0%,100%{opacity:.9;}50%{opacity:.1;}}
+</style>
+</head>
+<body>
+
+<canvas id="sf"></canvas>
+<div class="ibg" id="ibg"></div>
+<div class="idim" id="idim"></div>
+
+<!-- HEADER — unified EduAir style -->
+<header class="app-header">
+  <div class="brand" onclick="goHome()">
+    EduAir
+    <span class="brand-sub" id="top-module-name">ITALIANO · SAN CASTELLO</span>
+  </div>
+  <div class="career-balance-wrap">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--gold)" stroke-width="2" style="flex-shrink:0;filter:drop-shadow(0 0 6px rgba(201,146,42,.4))"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+    <div class="cb-meter">
+      <div class="cb-labels"><span style="color:var(--danger);">BASSA</span><span>⭐ <span id="sEl">0</span></span><span style="color:var(--gold);">ALTA</span></div>
+      <div class="cb-track"><div class="cb-indicator" id="cb-indicator" style="left:30%;"></div></div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="pill pill-p" id="pPill" style="font-family:'DM Mono',monospace;font-size:10px;">0/3</div>
+    <button class="hdr-btn" id="btn-audio" onclick="toggleAudioPanel()" title="Audio">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+    </button>
+    <button class="hdr-btn" onclick="toggleNight()" id="nBtn" title="Noc/Dzień">
+      <svg id="icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- WAR ROOM BAR -->
+<div id="war-room-bar">
+  <span class="wb-news" id="wb-news">
+    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48 0a6 6 0 0 1 0-8.49m11.31-2.82a10 10 0 0 1 0 14.14m-14.14 0a10 10 0 0 1 0-14.14"/></svg>
+    San Castello è tranquilla. Buona fortuna!
+  </span>
+  <span class="wb-consequence" id="wb-consequence"></span>
+</div>
+
+<!-- AUDIO PANEL -->
+<div id="audio-panel" class="drag-window">
+  <div class="drag-header">
+    <span style="font-family:'DM Mono',monospace;font-size:11px;font-weight:600;letter-spacing:2px;color:var(--gold);">RADIO ITALIANO</span>
+    <button class="close-btn" onclick="toggleAudioPanel()">✕</button>
+  </div>
+  <div class="audio-controls">
+    <select id="audio-channel" class="audio-select" onchange="handleAudioChange()">
+      <option value="none">Cisza</option>
+      <optgroup label="Tło Włoskie">
+        <option value="cafe">Kawiarnia — szum</option>
+        <option value="pink">Biały szum</option>
+      </optgroup>
+      <optgroup label="Skupienie">
+        <option value="ambient">Ambient śródziemnomorski</option>
+      </optgroup>
+    </select>
+    <div class="vol-row">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/></svg>
+      <input type="range" id="audio-volume" class="vol-slider" min="0" max="1" step="0.05" value="0.3" oninput="changeVol(this.value)">
+    </div>
+  </div>
+</div>
+
+<!-- CHAT FABs -->
+<button id="fab-instructor" class="chat-fab" onclick="toggleChat('comms-hub')">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+</button>
+<button id="fab-peer" class="chat-fab" onclick="toggleChat('peer-hub')">
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+</button>
+
+<!-- COMMS HUB -->
+<div id="comms-hub" class="drag-window" style="right:26px;bottom:90px;">
+  <div class="drag-header">
+    <div class="drag-header-info">
+      <div class="dh-avatar">IT<div class="dh-dot" style="background:var(--gold)"></div></div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1px;">Insegnante d'Italiano</div>
+    </div>
+    <button class="close-btn" onclick="toggleChat('comms-hub')">✕</button>
+  </div>
+  <div class="comms-body" id="comms-messages">
+    <div class="msg-wrap recv"><div class="msg recv">Benvenuto! Esplora San Castello — ogni hotspot ha un compito unico. Buona fortuna!</div></div>
+  </div>
+  <div class="comms-footer">
+    <input type="text" class="comms-input" id="comms-input" placeholder="Scrivi in italiano..." onkeydown="if(event.key==='Enter')sendChat('comms')">
+    <button class="comms-send-btn" onclick="sendChat('comms')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div>
+</div>
+
+<!-- PEER HUB -->
+<div id="peer-hub" class="drag-window" style="right:100px;bottom:90px;">
+  <div class="drag-header">
+    <div class="drag-header-info">
+      <div class="dh-avatar" style="background:rgba(181,52,28,.12);color:var(--terra);">MC<div class="dh-dot" style="background:var(--success)"></div></div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;font-weight:600;letter-spacing:1px;">Marco (Collegamento)</div>
+    </div>
+    <button class="close-btn" onclick="toggleChat('peer-hub')">✕</button>
+  </div>
+  <div class="comms-body" id="peer-messages">
+    <div class="msg-wrap recv"><div class="msg recv">Ciao! Sono Marco. Completa i tuoi compiti e torna da me al ristorante!</div></div>
+  </div>
+  <div class="comms-footer">
+    <input type="text" class="comms-input" id="peer-input" placeholder="Risposta..." onkeydown="if(event.key==='Enter')sendChat('peer')">
+    <button class="comms-send-btn" style="background:var(--terra);" onclick="sendChat('peer')"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+  </div>
+</div>
+
+<!-- RIBBON -->
+<div id="call-ribbon"></div>
+
+<!-- AUTOSAVE -->
+<div id="autosave-toast">● SALVATO</div>
+
+<!-- POP BG + POPUP -->
+<div class="pop-bg" id="popBg" onclick="closePop()"></div>
+<div class="pop" id="pop">
+  <button class="pop-x" onclick="closePop()">✕</button>
+  <div class="pop-hdr">
+    <div class="phe" id="phe"></div>
+    <div><div class="php" id="php"></div><div class="phi" id="phi"></div></div>
+  </div>
+  <div class="pop-desc" id="pdesc"></div>
+  <div id="pbody"></div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+<!-- MENU — FULLSCREEN COVER -->
+<div id="menu" style="display:flex;">
+  <div class="vignette"></div>
+  <div class="menu-inner">
+    <div class="hero">
+      <div class="hero-eyebrow">EduAir · Lingua Italiana · Liceum</div>
+      <h1>Dolce<br><em>Vita</em></h1>
+      <div class="hero-sub">San Castello — Lingua & Cultura</div>
+      <p>Trzy rozbudowane moduły. W sercu: kula 360° z unikalnymi zadaniami w każdym miejscu.</p>
+    </div>
+    <div class="mgrid">
+      <div class="mc" onclick="startMod('sphere')" id="cSphere">
+        <div class="ck">✓</div>
+        <div class="mn">Modulo 01</div>
+        <span class="me">🌐</span>
+        <div class="mt">Città 360°</div>
+        <div class="md">5 miejsc × unikalne zadanie. Lista zakupów, telefon, podanie o pracę, ułóż dialog, uzupełnij zdania.</div>
+        <div class="mc-tags"><span class="mct">5 misji</span><span class="mct">Dzień/Noc</span><span class="mct">A2→B1</span></div>
+      </div>
+      <div class="mc locked" id="cMission" onclick="startMod('mission')">
+        <div class="ck">✓</div>
+        <div class="mn">Modulo 02</div>
+        <span class="me">🗡️</span>
+        <div class="mt">Missione Linguistica</div>
+        <div class="md">5 misji z NPC, wykrywanie błędów gramatycznych, tłumaczenia. Poziom B1.</div>
+        <div class="mc-tags"><span class="mct">5 misji</span><span class="mct">B1</span><span class="mct">NPC</span></div>
+        <div class="mlock" id="lMission">🔒 Ukończ Città 360°</div>
+      </div>
+      <div class="mc locked" id="cExam" onclick="startMod('exam')">
+        <div class="ck">✓</div>
+        <div class="mn">Modulo 03</div>
+        <span class="me">🎓</span>
+        <div class="mt">Esame Finale</div>
+        <div class="md">20 pytań, timer, stawki gwiazdkami, certyfikat z poziomem A2/B1.</div>
+        <div class="mc-tags"><span class="mct">20 pyt.</span><span class="mct">Timer</span><span class="mct">Certyfikat</span></div>
+        <div class="mlock" id="lExam">🔒 Ukończ Misje</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:22px;">
+      <button style="background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);color:rgba(255,255,255,.5);border-radius:10px;padding:7px 16px;font-size:12px;cursor:pointer;font-family:'Lato',sans-serif;backdrop-filter:blur(10px);transition:.2s;" onmouseover="this.style.color='rgba(255,255,255,.8)'" onmouseout="this.style.color='rgba(255,255,255,.5)'" onclick="resetAll()">↻ Reset postępu</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 1: SPHERE -->
+<div class="mw" id="mSphere">
+  <div class="mhdr">
+    <button class="btn btn-o btn-sm" onclick="goHome()">← Menu</button>
+    <div class="mhdr-t">🌐 San Castello — Città 360°</div>
+    <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--terra);" id="sProgress">0/5 miejsc</div>
+  </div>
+  <div class="mbody">
+    <div class="pbar"><div class="pfill" id="sPfill" style="width:0%"></div></div>
+    <div class="sc">
+      <div class="stag">Modulo 01 — Esplorazione</div>
+      <div class="stitle">Scopri e impara!</div>
+      <div class="sdesc">Przeciągaj widok w kuli 360°. Kliknij <strong>złote punkty</strong> by wejść do miejsca i wykonać unikalne zadanie językowe. Każde miejsce to inna mechanika!</div>
+      <div id="sw" style="aspect-ratio:16/9;">
+        <canvas id="sc"></canvas>
+        <div class="sb"><div class="sbdot"></div><span id="sbTxt">⟳ 360° — przeciągnij</span></div>
+        <div class="sctrl">
+          <button class="scb" id="nightToggle" onclick="toggleSphereNight()">🌙 Noc</button>
+          <button class="scb" onclick="speakNarrator()">🔊 Narrator</button>
+        </div>
+        <div class="sh" id="sHint"><p>🇮🇹 Benvenuto!</p><small>Kliknij złoty punkt ✦</small></div>
+        <div id="hsLayer" style="position:absolute;inset:0;pointer-events:none;z-index:5;"></div>
+      </div>
+      <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+        <div style="font-size:13px;color:var(--muted);">Ukończone zadania: <strong style="color:var(--terra);" id="doneNum">0</strong>/5</div>
+        <div class="vr" id="vRow"></div>
+      </div>
+    </div>
+    <div id="sResult" style="display:none;">
+      <div class="sc"><div class="result">
+        <span class="reme">🏆</span>
+        <div class="retitle">Missione Completa!</div>
+        <div class="resub">Ukończyłeś/aś wszystkie 5 zadań w San Castello. Świetna robota!</div>
+        <div class="rebtns">
+          <button class="btn btn-p" onclick="completeMod('sphere');startMod('mission')">Misje językowe →</button>
+          <button class="btn btn-o" onclick="goHome()">Menu</button>
+        </div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- MODULE 2: MISSIONS (simplified) -->
+<div class="mw" id="mMission">
+  <div class="mhdr">
+    <button class="btn btn-o btn-sm" onclick="goHome()">← Menu</button>
+    <div class="mhdr-t">🗡️ Missione Linguistica</div>
+    <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--terra);" id="mCount">1/5</div>
+  </div>
+  <div class="mbody">
+    <div class="pbar"><div class="pfill" id="mPfill" style="width:0%"></div></div>
+    <div id="mContent"></div>
+  </div>
+</div>
+
+<!-- MODULE 3: EXAM (simplified) -->
+<div class="mw" id="mExam">
+  <div class="mhdr">
+    <button class="btn btn-o btn-sm" onclick="goHome()">← Menu</button>
+    <div class="mhdr-t">🎓 Esame Finale</div>
+    <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--terra);" id="eCount">1/20</div>
+  </div>
+  <div class="mbody">
+    <div class="pbar"><div class="pfill" id="ePfill" style="width:0%"></div></div>
+    <div id="eContent"></div>
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<script>
+/* ══════════ DATA ══════════ */
+
+// HOTSPOTS — 5 day + 2 night, each with UNIQUE task type
+const HS = [
+  {
+    id:'mercato', emo:'🛒', label:'Mercato', it:'Il Mercato', theta:108, phi:4, type:'day',
+    desc:'Ogni martedì e venerdì — frutta, verdura e formaggi locali. Il venditore si chiama Carlo.',
+    vocab:[{it:'il pomodoro 🍅',pl:'pomidor'},{it:'la mela 🍎',pl:'jabłko'},{it:'il formaggio 🧀',pl:'ser'},{it:'il pane 🍞',pl:'chleb'},{it:'fresco',pl:'świeży'}],
+    taskType:'shopping',
+    task:{
+      title:'Lista della spesa!',
+      desc:'Mama wysłała Ci listę zakupów po włosku. Zaznacz produkty które <strong>SĄ na liście</strong>. Uważaj — nie wszystko kupujemy!',
+      list:['pomodoro','mela','formaggio','pane','uva'], // co kupujemy
+      items:[
+        {emo:'🍅',name:'pomodoro',it:'il pomodoro',buy:true},
+        {emo:'🍎',name:'mela',it:'la mela',buy:true},
+        {emo:'🧀',name:'formaggio',it:'il formaggio',buy:true},
+        {emo:'🍊',name:'arancia',it:'l\'arancia',buy:false},
+        {emo:'🍞',name:'pane',it:'il pane',buy:true},
+        {emo:'🥦',name:'broccolo',it:'il broccolo',buy:false},
+        {emo:'🍇',name:'uva',it:'l\'uva',buy:true},
+        {emo:'🥕',name:'carota',it:'la carota',buy:false},
+      ]
+    }
+  },
+  {
+    id:'telefono', emo:'📞', label:'Cabina Tel.', it:'La Cabina Telefonica', theta:18, phi:6, type:'day',
+    desc:'L\'ultima cabina telefonica del paese. Qualcuno sta cercando di chiamarti!',
+    vocab:[{it:'pronto',pl:'halo (tel.)'},{it:'chi parla?',pl:'kto mówi?'},{it:'un momento',pl:'chwileczkę'},{it:'richiamare',pl:'oddzwonić'},{it:'il messaggio',pl:'wiadomość'}],
+    taskType:'phone',
+    task:{
+      caller:'Marco — Ristorante da Marco',callerEmo:'👨‍🍳',
+      intro:'Pronto? Ciao! Sono Marco del ristorante. Ho bisogno di un cameriere per stasera — sei disponibile?',
+      rounds:[
+        {msg:'Ho bisogno di un cameriere per stasera — sei disponibile? Potrebbe cominciare alle 18?',
+         opts:[
+           {it:'Sì, sono disponibile! A che ora devo venire?',pl:'Tak, jestem dostępny/a! O której mam przyjść?',c:true},
+           {it:'Non capisco. Ripeta, per favore.',pl:'Nie rozumiem. Proszę powtórzyć.',c:false},
+           {it:'No, non mi piace lavorare.',pl:'Nie, nie lubię pracować.',c:false},
+         ],ok:'Bene! ✓ „Sono disponibile" = jestem dostępny/a. Pytanie „A che ora?" = o której?',err:'Użyj: „Sì, sono disponibile!" — tak, jestem dostępny/a!'},
+        {msg:'Perfetto! Il lavoro è: portare i piatti, servire i clienti e parlare un po\' di italiano. Va bene?',
+         opts:[
+           {it:'Certo! Ho esperienza come cameriere. Posso venire alle 17:30?',pl:'Oczywiście! Mam doświadczenie jako kelner. Mogę przyjść o 17:30?',c:true},
+           {it:'Sì sì.',pl:'Tak tak.',c:false},
+           {it:'Quanto mi pagherà?',pl:'Ile mi Pan zapłaci?',c:false},
+         ],ok:'Ottimo! ✓ „Ho esperienza" + propozycja godziny = profesjonalna odpowiedź!',err:'„Ho esperienza" (mam doświadczenie) + precyzyjna godzina to idealna odpowiedź!'},
+        {msg:'Benissimo! Ci vediamo alle 17:30. Porta un grembiule bianco. Hai domande?',
+         opts:[
+           {it:'Nessun problema! Ci vediamo dopo. A presto, Marco!',pl:'Żaden problem! Do zobaczenia. Na razie, Marco!',c:true},
+           {it:'Che cos\'è un grembiule?',pl:'Co to jest grembiule?',c:false},
+           {it:'Ok, ciao.',pl:'OK, cześć.',c:false},
+         ],ok:'Perfetto! ✓ „Ci vediamo" (do zobaczenia) + „A presto" = profesjonalne zakończenie!',err:'„Ci vediamo dopo. A presto!" — do zobaczenia wkrótce = świetne zakończenie!'},
+      ]
+    }
+  },
+  {
+    id:'comune', emo:'🏛️', label:'Comune', it:'Il Municipio', theta:200, phi:-2, type:'day',
+    desc:'Il comune di San Castello cerca un impiegato temporaneo per l\'estate.',
+    vocab:[{it:'il lavoro',pl:'praca'},{it:'l\'esperienza',pl:'doświadczenie'},{it:'il curriculum',pl:'CV'},{it:'disponibile',pl:'dostępny'},{it:'il colloquio',pl:'rozmowa kwalifikacyjna'}],
+    taskType:'job',
+    task:{
+      title:'Offerta di lavoro — Guida turistica',
+      reqs:['🗣️ Parla italiano (A2-B1)','📅 Disponibile luglio-agosto','🗺️ Conosce la storia locale'],
+      fields:[
+        {label:'Come si chiama? (Twoje imię po włosku)',placeholder:'Mi chiamo...',key:'nome',keyword:'mi chiamo'},
+        {label:'Da dove viene? (Skąd pochodzi po włosku)',placeholder:'Vengo da...',key:'provenienza',keyword:'vengo da'},
+        {label:'Perché vuole questo lavoro? (Dlaczego — motywacja)',placeholder:'Perché mi piace... / Voglio...',key:'motivazione',keywords:['perché','piace','voglio','perchè']},
+        {label:'Seleziona il tuo livello di italiano:',type:'select',key:'livello',options:['-- Scegli --','A1 — Principiante','A2 — Elementare','B1 — Intermedio','B2 — Avanzato']},
+      ]
+    }
+  },
+  {
+    id:'ristorante', emo:'🍝', label:'Ristorante', it:'Ristorante da Marco', theta:282, phi:7, type:'day',
+    desc:'Il menù è scritto solo in italiano. Devi ordinare nella giusta sequenza!',
+    vocab:[{it:'l\'antipasto',pl:'przystawka'},{it:'il primo piatto',pl:'pierwsze danie'},{it:'il secondo',pl:'drugie danie'},{it:'il dolce',pl:'deser'},{it:'il conto',pl:'rachunek'}],
+    taskType:'drag',
+    task:{
+      title:'Metti in ordine il pranzo italiano!',
+      desc:'Przeciągnij dania w poprawnej kolejności włoskiego obiadu (od początku do końca).',
+      items:[
+        {id:'a',text:'🥗 Antipasto — Bruschetta al pomodoro',correct:0},
+        {id:'b',text:'🍝 Primo — Spaghetti alla carbonara',correct:1},
+        {id:'c',text:'🥩 Secondo — Bistecca alla fiorentina',correct:2},
+        {id:'d',text:'🍮 Dolce — Tiramisù della casa',correct:3},
+        {id:'e',text:'☕ Caffè — Espresso ristretto',correct:4},
+      ],
+      // Start shuffled
+      shuffled:[2,4,0,3,1]
+    }
+  },
+  {
+    id:'chiesa', emo:'⛪', label:'La Chiesa', it:'La Chiesa di San Castello', theta:338, phi:-5, type:'day',
+    desc:'La chiesa è del 1387. La guida ti spiega la storia — completa le frasi!',
+    vocab:[{it:'fondato nel',pl:'założony w r.'},{it:'il secolare',pl:'stuletni'},{it:'l\'affresco',pl:'fresk'},{it:'costruire',pl:'budować'},{it:'magnifico',pl:'wspaniały'}],
+    taskType:'blanks',
+    task:{
+      title:'Completa il testo storico!',
+      desc:'Przeczytaj opis kościoła i uzupełnij brakujące słowa.',
+      sentences:[
+        {before:'La chiesa è stata ',blank:'costruita',after:' nel 1387.',hint:'budowana (passato passivo)',ans:['costruita','construita']},
+        {before:'Gli affreschi sono ',blank:'bellissimi',after:' e molto antichi.',hint:'przepiękne (m.pl.)',ans:['bellissimi','belli']},
+        {before:'Ogni domenica la gente ',blank:'viene',after:' qui a pregare.',hint:'przychodzi (venire, 3.sg.)',ans:['viene']},
+        {before:'Il campanile è alto ',blank:'venti',after:' metri.',hint:'dwadzieścia',ans:['venti','20']},
+      ]
+    }
+  },
+  // NIGHT hotspots
+  {
+    id:'notturna1', emo:'🌟', label:'Piazza di Notte', it:'La Piazza Notturna', theta:35, phi:2, type:'night',
+    desc:'Di notte la piazza diventa magica. La gente passeggia e chiacchiera sotto le stelle.',
+    vocab:[{it:'le stelle',pl:'gwiazdy'},{it:'romantico',pl:'romantyczny'},{it:'la passeggiata',pl:'spacer'},{it:'chiacchierare',pl:'rozmawiać, gawędzić'},{it:'tranquillo',pl:'spokojny'}],
+    taskType:'quiz',
+    task:{q:'„Di notte la piazza è molto ___" — spokojna (f.sg.)?',opts:['tranquilla','tranquillo','tranquilli','tranquille'],ans:0,fb:{ok:'Esatto! „Piazza" (f.sg.) → tranquilla!',err:'„Piazza" jest żeńska → „tranquilla"!'}}
+  },
+  {
+    id:'notturna2', emo:'🍷', label:'Enoteca', it:"L'Enoteca Notturna", theta:210, phi:4, type:'night',
+    desc:'Aperta solo di sera. Un posto intimo per assaggiare vini toscani.',
+    vocab:[{it:"l'enoteca",pl:'winiarnia'},{it:'assaggiare',pl:'degustować'},{it:'il vino rosso',pl:'wino czerwone'},{it:'intimo',pl:'kameralny'},{it:'la cantina',pl:'piwnica'}],
+    taskType:'quiz',
+    task:{q:'Come si chiede „czy mogę spróbować?" in italiano?',opts:['Posso assaggiare?','Voglio vino.','Dov\'è il vino?','Mi piace bere.'],ans:0,fb:{ok:'Perfetto! „Posso + infinitivo" = czy mogę + czynność!',err:'„Posso assaggiare?" = czy mogę spróbować? Posso + infinitivo!'}}
+  },
+];
+
+// MISSIONS data
+const MISSIONS = [
+  {id:'m1',emo:'🍕',title:'Al Ristorante',npcEmo:'👨‍🍳',npcName:'Marco',loc:'Ristorante da Marco',level:'A2',
+   type:'dialog',
+   intro:'Ciao! Sono Marco. Cosa desidera stasera?',
+   tip:'💡 Zamów kolację krok po kroku.',
+   rounds:[
+     {q:'Cosa desidera?',opts:[{it:'Vorrei un tavolo per due, per favore.',pl:'Stolik dla dwóch, proszę.',c:true},{it:'Ciao Marco!',pl:'Cześć Marco!',c:false}],ok:'Perfetto! Vorrei = chciałbym — forma grzeczna.',err:'Użyj „Vorrei un tavolo per..."'},
+     {q:'Come primo piatto?',opts:[{it:'Vorrei la pasta al pomodoro. È fatta in casa?',pl:'Makaron z pomidorami. Domowej roboty?',c:true},{it:'Pizza.',pl:'Pizzę.',c:false}],ok:'Ottimo! Pytanie „È fatta in casa?" to muzyka dla uszu kucharza!',err:'Vorrei la pasta + pytanie o jakość!'},
+     {q:'Il conto?',opts:[{it:'Sì, il conto per favore. Era tutto delizioso!',pl:'Tak, rachunek proszę. Wszystko było pyszne!',c:true},{it:'Il conto.',pl:'Rachunek.',c:false}],ok:'Magnifico! „Era tutto delizioso!" zachwyci każdego kucharza!',err:'Dodaj: Era tutto delizioso! po zapłacie.'},
+   ]},
+  {id:'m2',emo:'🔍',title:'Caccia agli Errori',npcEmo:'🕵️',npcName:'Detective Bianchi',loc:'Piazza',level:'B1',
+   type:'error_detect',
+   intro:'Buongiorno! Ho trovato delle frasi con errori. Mi aiuti?',
+   tip:'💡 Kliknij błędne słowo w każdym zdaniu.',
+   sentences:[
+     {words:['La','pizza','è','molto','delizioso','.'],errors:[4],correct:'deliziosa',exp:'Pizza (f.sg.) → deliziosa!'},
+     {words:['Gli','affreschi','sono','bello','.'],errors:[3],correct:'belli',exp:'Affreschi (m.pl.) → belli!'},
+     {words:['Ho','venti','anni','e','mi','piacciono','la','pasta','.'],errors:[5],correct:'piace',exp:'La pasta (sg.) → mi piace!'},
+     {words:['Siamo','andato','a','Roma','ieri','.'],errors:[1],correct:'andati',exp:'Siamo → andati (lm.)!'},
+     {words:['Vorrei','una','caffè','per','favore','.'],errors:[1],correct:'un',exp:'Caffè (masc.) → un!'},
+   ]},
+  {id:'m3',emo:'🌙',title:'La Notte — Dialogo',npcEmo:'👵',npcName:'Nonna Elena',loc:'Piazza Notturna',level:'A2',
+   type:'dialog',
+   intro:'Buonasera! Sono nonna Elena. Ti racconto la storia di San Castello!',
+   tip:'💡 Odpowiadaj i pytaj — pokaż ciekawość!',
+   rounds:[
+     {q:'Da dove vieni?',opts:[{it:'Vengo dalla Polonia. Studio l\'italiano da un anno.',pl:'Pochodzę z Polski. Uczę się od roku.',c:true},{it:'Non lo so.',pl:'Nie wiem.',c:false}],ok:'Bravo! Vengo da + kraj + Studio da + czas = kompletna odpowiedź!',err:'„Vengo dalla Polonia" + powód nauki!'},
+     {q:'Ti piace il nostro paese?',opts:[{it:'Mi piace moltissimo! È bellissimo e tranquillo.',pl:'Bardzo mi się podoba! Jest przepiękne i spokojne.',c:true},{it:'Sì, è bello.',pl:'Tak, ładne.',c:false}],ok:'Magnifico! Moltissimo + przymiotniki = entuzjazm!',err:'Dodaj przymiotniki: bellissimo, tranquillo!'},
+     {q:'Hai visitato la chiesa?',opts:[{it:'Sì, l\'ho visitata ieri. Gli affreschi sono stupendi!',pl:'Tak, odwiedziłem/am wczoraj. Freski są wspaniałe!',c:true},{it:'Sì, è bella.',pl:'Tak, ładna.',c:false}],ok:'Ottimo! Passato prossimo + detale = poziom B1!',err:'„L\'ho visitata ieri" = odwiedziłem/am ją wczoraj (passato prossimo)!'},
+   ]},
+  {id:'m4',emo:'🛒',title:'Al Mercato — Traduzioni',npcEmo:'🧑‍🌾',npcName:'Carlo',loc:'Mercato',level:'B1',
+   type:'translation',
+   intro:'Ciao! Sono Carlo. Traduci queste frasi in italiano!',
+   tip:'💡 Tłumacz zdania z polskiego na włoski.',
+   translations:[
+     {pl:'Poproszę pół kilo pomidorów.',hint:'Vorrei... / mezzo chilo di...',kw:['vorrei','mezzo','pomodori'],min:15},
+     {pl:'Ile kosztuje ten ser?',hint:'Quanto costa...?',kw:['quanto','costa','formaggio'],min:10},
+     {pl:'Czy owoce są świeże dzisiaj?',hint:'... freschi oggi?',kw:['freschi','oggi','frutta'],min:10},
+   ]},
+  {id:'m5',emo:'✈️',title:'Piano di Viaggio',npcEmo:'👩‍💼',npcName:'Sofia',loc:'Agenzia di Viaggi',level:'B1',
+   type:'dialog',
+   intro:'Buongiorno! Sono Sofia. Organizzo viaggi. Come posso aiutarla?',
+   tip:'💡 Użyj: Vorrei visitare / Preferisco / Potrebbe consigliarmi...',
+   rounds:[
+     {q:'Qual è la sua destinazione preferita?',opts:[{it:'Vorrei visitare Firenze. Ho sentito che è bellissima.',pl:'Chcę odwiedzić Florencję. Słyszałem/am że jest przepiękna.',c:true},{it:'Non lo so.',pl:'Nie wiem.',c:false}],ok:'Ottimo! „Ho sentito che..." = słyszałem/am że — to poziom B1!',err:'„Vorrei visitare + miejsce + Ho sentito che è..." — motywowana odpowiedź!'},
+     {q:'Quanti giorni ha a disposizione?',opts:[{it:'Ho dieci giorni. Potrebbe consigliarmi un itinerario per la Toscana?',pl:'Mam 10 dni. Czy mogłaby Pani polecić trasę po Toskanii?',c:true},{it:'Una settimana.',pl:'Tydzień.',c:false}],ok:'Meraviglioso! „Potrebbe consigliarmi..." = czy mogłaby Pani polecić — condizionale!',err:'„Potrebbe consigliarmi..." to grzeczna forma trybu warunkowego!'},
+     {q:'Preferisce un hotel o un agriturismo?',opts:[{it:'Preferirei un agriturismo — mi piace immergermi nella cultura locale.',pl:'Wolałbym/abym agroturystykę — lubię lokalna kulturę.',c:true},{it:'Un hotel.',pl:'Hotel.',c:false}],ok:'Bravissimo! „Preferirei" = wolałbym (condizionale) — poziom B1!',err:'„Preferirei" zamiast „preferisco" — grzeczniejsza, bardziej formalna forma!'},
+   ]},
+];
+
+// EXAM
+const EQ = [
+  {cat:'GRAMATYKA A2',q:'Poprawna forma: „La pizza è molto ___"',opts:['deliziosa','delizioso','deliziosi','deliziose'],ans:0,exp:'Pizza (f.sg.) → deliziosa'},
+  {cat:'SŁOWNICTWO A2',q:'Co znaczy „il campanile"?',opts:['Kościół','Plac','Dzwonnica','Rynek'],ans:2,exp:'campanile = dzwonnica'},
+  {cat:'GRAMATYKA A2',q:'Jak powiedzieć „mam 18 lat"?',opts:['Sono 18 anni','Ho 18 anni','Faccio 18 anni','Prendo 18 anni'],ans:1,exp:'Wiek: Ho + liczba + anni'},
+  {cat:'KOMUNIKACJA A2',q:'Jak zamówić grzecznie?',it:'___ una pizza, per favore.',opts:['Dammi','Voglio','Vorrei','Prendo'],ans:2,exp:'Vorrei = chciałbym — condizionale grzecznościowe'},
+  {cat:'PIACERE B1',q:'Mi ___ i gelati (lm.)?',opts:['piace','piacciono','piacere','piacete'],ans:1,exp:'I gelati (lm.) → mi piacciono'},
+  {cat:'PASSATO A2→B1',q:'Noi ___ a Roma ieri. (andare)',opts:['andavamo','siamo andati','abbiamo andato','andremmo'],ans:1,exp:'Andare → aux. essere → siamo andati'},
+  {cat:'SŁOWNICTWO B1',q:'Co znaczy „affascinante"?',opts:['Nudny','Fascynujący','Stary','Głośny'],ans:1,exp:'Affascinante = fascynujący'},
+  {cat:'ORIENTACJA A2',q:'„Gira ___ sinistra" — skręć w lewo',opts:['a','di','con','in'],ans:0,exp:'A sinistra — przyimek „a"'},
+  {cat:'GRAMATYKA B1',q:'„Gli affreschi sono ___" (piękne, lm.masc.)',opts:['bella','bello','belli','belle'],ans:2,exp:'Affreschi (m.pl.) → belli'},
+  {cat:'LEKSYK B1',q:'Co to „preferirei"?',opts:['Lubię','Wolałbym (cond.)','Wolę','Podobam się'],ans:1,exp:'Preferirei = wolałbym — condizionale presente'},
+  {cat:'KOMUNIKACJA A2',q:'Jak zapytać o cenę?',opts:['Come stai?','Quanto costa?','Dove sei?','Chi sei?'],ans:1,exp:'Quanto costa? = ile kosztuje?'},
+  {cat:'GRAMATYKA B1',q:'Gli innamorati si ___ qui. (spotykają się)',opts:['incontra','incontrano','incontrare','incontrando'],ans:1,exp:'Si incontrano (3.lm. forma zwrotna)'},
+  {cat:'SŁOWNICTWO A2',q:'Co to „prenotare una camera"?',opts:['Wynająć auto','Zarezerwować pokój','Opłacić hotel','Szukać hotelu'],ans:1,exp:'Prenotare = zarezerwować, camera = pokój'},
+  {cat:'GRAMATYKA B1',q:'„Ho ___ la chiesa." (widziałem/am)',opts:['visto','visto/veduto','vedere','guarda'],ans:1,exp:'Vedere → ho visto / ho veduto — obie formy!'},
+  {cat:'KULTURA',q:'Co to „agriturismo"?',opts:['Restauracja','Agroturystyka','Muzeum','Pensjonat miejski'],ans:1,exp:'Agriturismo = agroturystyka na wsi'},
+  {cat:'GRAMATYKA B1',q:'„Potrei aver bisogno di..." = ?',opts:['Muszę mieć','Mogłbym potrzebować','Miałem','Będę potrzebował'],ans:1,exp:'Potrei (cond.) + aver bisogno = mogłbym potrzebować'},
+  {cat:'LEKSYK A2',q:'Co to „il contadino"?',opts:['Sprzedawca','Turysta','Rolnik','Kucharz'],ans:2,exp:'Contadino = rolnik'},
+  {cat:'KOMUNIKACJA B1',q:'„Potrebbe consigliarmi..." = ?',opts:['Proszę o radę','Czy mogłaby Pani polecić?','Polecam Pani','Czy lubi Pani?'],ans:1,exp:'Potrebbe (cond. Lei) = czy mogłaby Pani — forma grzecznościowa'},
+  {cat:'GRAMATYKA A2',q:'Rodzajnik przed „enoteca" (f.sg., zaczyna od samogłoski)?',opts:["l'","la","il","un"],ans:0,exp:'Enoteca → samogłoska → l\'enoteca'},
+  {cat:'FINAŁ B1',q:'„Studio l\'italiano da un anno" — od kiedy?',opts:['Rok temu przestałem','Od roku (nadal)','Rok zajęło','Za rok'],ans:1,exp:'Da + czas = od (i nadal trwa) — czas teraźniejszy!'},
+];
+
+/* ══════════ STATE ══════════ */
+let stars=0, doneTasks=new Set(), doneMods=new Set();
+let nightMode=false, sphereNight=false, currentMod=null;
+let renderer, scene, camera, videoEl, videoTex, sphereMesh, hsDivs=[], animID;
+let isDrag=false, prev={x:0,y:0}, lon=0, lat=0, tLon=0, tLat=0;
+// Phone call state
+let callStep=0, callActive=false, callTimer=null, callTimeLeft=15;
+// Shopping state
+let shopChecked={};
+// Job state
+let jobAnswers={};
+// Drag state
+let dragOrder=[], dragSrc=null;
+// Blanks state
+let blanksChecked=false;
+// Missions
+let mIdx=0, mNpcStep=0, mDone=new Set(), errSel={}, transAns={};
+// Exam
+let eIdx=0, eScore=0, eAnswered=false, eTimer=null, eTime=30, eSkips=2;
+
+/* ══════════ UTILS ══════════ */
+function addStars(n,x,y){stars+=n;document.getElementById('sEl').textContent=stars;const pct=Math.min(100,30+stars*2);document.getElementById('cb-indicator').style.left=pct+'%';if(x!=null){const s=document.createElement('div');s.className='burst';s.textContent='⭐';s.style.cssText=`left:${x-14}px;top:${y-14}px;`;document.body.appendChild(s);setTimeout(()=>s.remove(),950);}const t=document.getElementById('autosave-toast');t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2000);}
+function speak(t){if(!window.speechSynthesis)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/<[^>]+>/g,''));u.lang='it-IT';u.rate=.85;window.speechSynthesis.speak(u);}
+function updateUI(){
+  document.getElementById('sEl').textContent=stars;
+  document.getElementById('pPill').textContent=`${doneMods.size}/3`;
+  const v5=doneTasks.size>=5;
+  const lm=document.getElementById('lMission');const cm=document.getElementById('cMission');
+  if(v5){if(lm)lm.style.display='none';if(cm)cm.classList.remove('locked');}
+  const le=document.getElementById('lExam');const ce=document.getElementById('cExam');
+  if(doneMods.has('mission')){if(le)le.style.display='none';if(ce)ce.classList.remove('locked');}
+  ['sphere','mission','exam'].forEach(m=>{const c=document.getElementById('c'+m.charAt(0).toUpperCase()+m.slice(1));if(c)c.classList.toggle('done',doneMods.has(m));});
+}
+
+/* ══════════ NIGHT ══════════ */
+function toggleNight(){nightMode=!nightMode;document.body.classList.toggle('night',nightMode);document.getElementById('icon-moon').style.display=nightMode?'none':'block';document.getElementById('icon-sun').style.display=nightMode?'block':'none';drawSF();}
+
+/* ══ WAR ROOM & CHAT ══ */
+const warNews=['San Castello è tranquilla. Le attività procedono normalmente.','Il mercato apre presto — Carlo aspetta i clienti.','La cabina telefonica squilla... qualcuno vuole parlare!','Il municipio cerca guide turistiche per l\'estate.','Il ristorante da Marco è pieno stasera — prenota!','La chiesa organizza una visita guidata domani mattina.','Stasera la piazza notturna si illumina — bellissima!'];
+let wIdx=0;
+function updateWarRoom(msg){const el=document.getElementById('wb-news');el.innerHTML=`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49m-8.48 0a6 6 0 0 1 0-8.49"/></svg> ${msg||warNews[wIdx++%warNews.length]}`;}
+setInterval(()=>{if(document.getElementById('war-room-bar').classList.contains('visible'))updateWarRoom();},9000);
+function showFabs(show){document.getElementById('fab-instructor').classList.toggle('visible',show);document.getElementById('fab-peer').classList.toggle('visible',show);document.getElementById('war-room-bar').classList.toggle('visible',show);}
+function toggleChat(id){const h=document.getElementById(id);if(h.classList.contains('open'))h.classList.remove('open');else{document.querySelectorAll('.drag-window').forEach(d=>d.classList.remove('open'));h.classList.add('open');}}
+const iReplies=['Bravissimo! Continua così!','Ottimo lavoro! Stai imparando molto.','Attenzione alla grammatica — ma ci stai provando!','Hai usato il vocabolario corretto. '];
+const pReplies=['Perfetto! Il ristorante ti aspetta!','Hai completato un compito — forza!','Marco è contento dei tuoi progressi!'];
+let iIdx=0,pIdx=0;
+function sendChat(type){const inp=document.getElementById(type==='comms'?'comms-input':'peer-input');const val=inp.value.trim();if(!val)return;const el=document.getElementById(type==='comms'?'comms-messages':'peer-messages');const w=document.createElement('div');w.className='msg-wrap sent';w.innerHTML=`<div class="msg sent">${val}</div>`;el.appendChild(w);el.scrollTop=el.scrollHeight;inp.value='';setTimeout(()=>{const reply=type==='comms'?iReplies[iIdx++%iReplies.length]:pReplies[pIdx++%pReplies.length];const rw=document.createElement('div');rw.className='msg-wrap recv';rw.innerHTML=`<div class="msg recv">${reply}</div>`;el.appendChild(rw);el.scrollTop=el.scrollHeight;},700);}
+function triggerComms(txt,type){const el=document.getElementById(type==='peer'?'peer-messages':'comms-messages');const w=document.createElement('div');w.className='msg-wrap recv';w.innerHTML=`<div class="msg recv">${txt}</div>`;el.appendChild(w);el.scrollTop=el.scrollHeight;const hub=document.getElementById(type==='peer'?'peer-hub':'comms-hub');if(!hub.classList.contains('open'))hub.classList.add('open');}
+/* DRAG WINDOWS */
+document.querySelectorAll('.drag-header').forEach(h=>{let sx,sy,ox,oy;h.addEventListener('mousedown',e=>{if(e.target.classList.contains('close-btn'))return;const w=h.closest('.drag-window');const r=w.getBoundingClientRect();sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;function mv(e){w.style.left=(ox+e.clientX-sx)+'px';w.style.top=(oy+e.clientY-sy)+'px';w.style.right='auto';w.style.bottom='auto';}function up(){document.removeEventListener('mousemove',mv);document.removeEventListener('mouseup',up);}document.addEventListener('mousemove',mv);document.addEventListener('mouseup',up);});});
+/* AUDIO */
+let audioCtx,noiseNode,noiseGainNode,isAudioOn=false;
+function initAudio(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();}
+function stopAllAudio(){if(noiseNode){try{noiseNode.stop();}catch(e){}noiseNode=null;}isAudioOn=false;}
+function playNoise(type){stopAllAudio();initAudio();if(audioCtx.state==='suspended')audioCtx.resume();const bSize=2*audioCtx.sampleRate,buf=audioCtx.createBuffer(1,bSize,audioCtx.sampleRate),out=buf.getChannelData(0);if(type==='pink'){let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;for(let i=0;i<bSize;i++){const w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;out[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926;}}else{let l=0;for(let i=0;i<bSize;i++){const w=Math.random()*2-1;out[i]=(l+.02*w)/1.02;l=out[i];out[i]*=3.5;}}noiseNode=audioCtx.createBufferSource();noiseNode.buffer=buf;noiseNode.loop=true;const f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=600;noiseGainNode=audioCtx.createGain();noiseGainNode.gain.value=parseFloat(document.getElementById('audio-volume').value);noiseNode.connect(f);f.connect(noiseGainNode);noiseGainNode.connect(audioCtx.destination);noiseNode.start(0);isAudioOn=true;}
+function handleAudioChange(){const v=document.getElementById('audio-channel').value;if(v==='none')stopAllAudio();else playNoise(v==='pink'?'pink':'cafe');document.getElementById('btn-audio').classList.toggle('active',v!=='none');}
+function changeVol(v){if(noiseGainNode)noiseGainNode.gain.value=parseFloat(v);}
+function toggleAudioPanel(){document.getElementById('audio-panel').classList.toggle('open');document.getElementById('btn-audio').classList.toggle('active',document.getElementById('audio-panel').classList.contains('open'));}
+function drawSF(){
+  const cv=document.getElementById('sf');cv.width=window.innerWidth;cv.height=window.innerHeight;
+  const ctx=cv.getContext('2d');ctx.clearRect(0,0,cv.width,cv.height);
+  if(!nightMode)return;
+  for(let i=0;i<200;i++){const x=Math.random()*cv.width,y=Math.random()*cv.height,r=Math.random()*1.5+.3;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=`rgba(255,255,255,${Math.random()*.8+.2})`;ctx.fill();}
+}
+window.addEventListener('resize',()=>{drawSF();resizeSphere();});
+
+/* ══════════ NAV ══════════ */
+function goHome(){
+  cancelAnimationFrame(animID);clearInterval(eTimer);clearInterval(callTimer);
+  if(videoEl)videoEl.pause();
+  document.getElementById('menu').style.display='flex';
+  document.querySelectorAll('.mw').forEach(m=>m.classList.remove('on'));
+  document.getElementById('ibg').classList.remove('on');
+  document.getElementById('idim').classList.remove('on');
+  showFabs(false);
+  document.getElementById('top-module-name').textContent='ITALIANO · SAN CASTELLO';
+  currentMod=null;updateUI();
+}
+function completeMod(id){doneMods.add(id);addStars(10);updateUI();}
+function startMod(id){
+  if(id==='mission'&&doneTasks.size<5){alert('Ukończ najpierw wszystkie 5 zadań w Città 360°!');return;}
+  if(id==='exam'&&!doneMods.has('mission')){alert('Najpierw ukończ Moduł 2!');return;}
+  currentMod=id;
+  cancelAnimationFrame(animID);clearInterval(eTimer);clearInterval(callTimer);
+  document.getElementById('menu').style.display='none';
+  document.querySelectorAll('.mw').forEach(m=>m.classList.remove('on'));
+  document.getElementById('ibg').classList.add('on');
+  document.getElementById('idim').classList.add('on');
+  document.getElementById('m'+id.charAt(0).toUpperCase()+id.slice(1)).classList.add('on');
+  const names={sphere:'MODULO 01 · CITTÀ 360°',mission:'MODULO 02 · MISSIONI',exam:'MODULO 03 · ESAME'};
+  document.getElementById('top-module-name').textContent=names[id]||'ITALIANO · SAN CASTELLO';
+  showFabs(true);updateWarRoom();
+  if(id==='sphere')initSphere();
+  if(id==='mission'){mIdx=0;mNpcStep=0;renderMissionList();}
+  if(id==='exam'){eIdx=0;eScore=0;eSkips=2;renderExam();}
+}
+function resetAll(){if(!confirm('Resetować?'))return;stars=0;doneTasks=new Set();doneMods=new Set();mDone=new Set();shopChecked={};jobAnswers={};dragOrder=[];errSel={};transAns={};goHome();updateUI();}
+
+/* ══════════ SPHERE ══════════ */
+function initSphere(){
+  const canvas=document.getElementById('sc'),wrap=document.getElementById('sw');
+  if(renderer){try{renderer.dispose();}catch(e){}}
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setSize(wrap.clientWidth,wrap.clientHeight);
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(75,wrap.clientWidth/wrap.clientHeight,.1,1000);camera.position.set(0,0,.01);
+  videoEl=document.createElement('video');videoEl.crossOrigin='anonymous';videoEl.loop=true;videoEl.muted=true;videoEl.playsInline=true;videoEl.src='https://res.cloudinary.com/dz9ierhvh/video/upload/v1778510170/city360_s4dg6e.mp4';
+  videoEl.addEventListener('error',()=>{const geo=new THREE.SphereGeometry(500,64,32);geo.scale(-1,1,1);sphereMesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:0x0d0820}));scene.add(sphereMesh);document.getElementById('sbTxt').textContent='⚠ Brak city360.mp4';});
+  videoTex=new THREE.VideoTexture(videoEl);videoTex.minFilter=THREE.LinearFilter;videoTex.magFilter=THREE.LinearFilter;
+  const geo=new THREE.SphereGeometry(500,64,32);geo.scale(-1,1,1);
+  sphereMesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:videoTex}));scene.add(sphereMesh);
+  videoEl.play().catch(()=>{});
+  canvas.addEventListener('mousedown',sD);window.addEventListener('mousemove',sM);window.addEventListener('mouseup',sU);
+  canvas.addEventListener('touchstart',e=>sD(e.touches[0]),{passive:true});
+  window.addEventListener('touchmove',e=>sM(e.touches[0]),{passive:true});
+  window.addEventListener('touchend',sU);
+  buildHSMarkers();animSphere();renderVisited();updateSphereProg();
+  setTimeout(()=>{document.getElementById('sHint').style.opacity='0';},5000);
+}
+function resizeSphere(){
+  if(!renderer||currentMod!=='sphere')return;
+  const w=document.getElementById('sw');renderer.setSize(w.clientWidth,w.clientHeight);camera.aspect=w.clientWidth/w.clientHeight;camera.updateProjectionMatrix();
+}
+function sD(e){isDrag=true;prev={x:e.clientX,y:e.clientY};document.getElementById('sHint').style.opacity='0';}
+function sM(e){if(!isDrag)return;tLon-=(e.clientX-prev.x)*.18;tLat+=(e.clientY-prev.y)*.18;tLat=Math.max(-80,Math.min(80,tLat));prev={x:e.clientX,y:e.clientY};}
+function sU(){isDrag=false;}
+function animSphere(){
+  if(currentMod!=='sphere'){cancelAnimationFrame(animID);return;}
+  animID=requestAnimationFrame(animSphere);
+  lon+=(tLon-lon)*.08;lat+=(tLat-lat)*.08;
+  const phi=THREE.MathUtils.degToRad(90-lat),theta=THREE.MathUtils.degToRad(lon);
+  camera.lookAt(500*Math.sin(phi)*Math.cos(theta),500*Math.cos(phi),500*Math.sin(phi)*Math.sin(theta));
+  if(videoEl&&videoEl.readyState>=videoEl.HAVE_CURRENT_DATA)videoTex.needsUpdate=true;
+  renderer.render(scene,camera);updateHSPos();
+}
+function toggleSphereNight(){
+  sphereNight=!sphereNight;if(!nightMode)toggleNight();
+  document.getElementById('nightToggle').textContent=sphereNight?'☀️ Dzień':'🌙 Noc';
+  document.getElementById('nightToggle').classList.toggle('na',sphereNight);
+  document.getElementById('sbTxt').textContent=sphereNight?'🌙 San Castello di notte':'⟳ 360° — przeciągnij';
+  buildHSMarkers();
+}
+function speakNarrator(){speak(sphereNight?'Di notte, San Castello si trasforma. Le luci illuminano la piazza e l\'atmosfera è romantica.':'Benvenuti a San Castello! Una piccola città toscana con una piazza bellissima e una chiesa del quattordicesimo secolo.');}
+function buildHSMarkers(){
+  const layer=document.getElementById('hsLayer');layer.innerHTML='';hsDivs=[];
+  const visible=HS.filter(h=>sphereNight?h.type==='night':h.type==='day');
+  visible.forEach(hs=>{
+    const d=document.createElement('div');d.className='hm';d.id='hm-'+hs.id;
+    const ring=document.createElement('div');ring.className='hr2 '+(hs.type==='night'?'night-h':'day')+(doneTasks.has(hs.id)?' done-h':'');
+    ring.textContent=hs.emo;ring.onclick=()=>openHS(hs.id);
+    const lbl=document.createElement('div');lbl.className='hl';lbl.textContent=hs.label;
+    d.appendChild(ring);d.appendChild(lbl);layer.appendChild(d);
+    hsDivs.push({id:hs.id,div:d,theta:hs.theta,phi:hs.phi});
+  });
+}
+function updateHSPos(){
+  if(!renderer||!camera)return;
+  const wrap=document.getElementById('sw');const W=wrap.clientWidth,H=wrap.clientHeight;
+  const proj=new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+  hsDivs.forEach(({div,theta,phi})=>{
+    const t=THREE.MathUtils.degToRad(theta),p=THREE.MathUtils.degToRad(90-phi);const r=490;
+    const x=r*Math.sin(p)*Math.cos(t),y=r*Math.cos(p),z=r*Math.sin(p)*Math.sin(t);
+    const v=new THREE.Vector4(x,y,z,1).applyMatrix4(proj);
+    if(v.w<=0){div.style.display='none';return;}
+    const cd=new THREE.Vector3();camera.getWorldDirection(cd);
+    if(cd.dot(new THREE.Vector3(x,y,z).normalize())<0.07){div.style.display='none';return;}
+    div.style.display='block';div.style.left=((v.x/v.w+1)/2*W)+'px';div.style.top=((-v.y/v.w+1)/2*H)+'px';
+  });
+}
+function renderVisited(){
+  const row=document.getElementById('vRow');if(!row)return;
+  row.innerHTML=HS.filter(h=>h.type==='day').map(h=>`<span class="vd ${doneTasks.has(h.id)?'lit':''}">${h.emo}</span>`).join('');
+  document.getElementById('doneNum').textContent=doneTasks.size;
+}
+function updateSphereProg(){
+  document.getElementById('sPfill').style.width=(doneTasks.size/5*100)+'%';
+  document.getElementById('sProgress').textContent=`${doneTasks.size}/5 miejsc`;
+}
+
+/* ══════════ OPEN HOTSPOT ══════════ */
+let currentHS=null;
+function openHS(id){
+  const hs=HS.find(h=>h.id===id);if(!hs)return;
+  currentHS=hs;
+  document.getElementById('phe').textContent=hs.emo;
+  document.getElementById('php').textContent=hs.label;
+  document.getElementById('phi').textContent=hs.it;
+  document.getElementById('pdesc').textContent=hs.desc;
+  speak(hs.it);
+  const body=document.getElementById('pbody');
+  // Vocab table
+  let html=`<table class="vt">${hs.vocab.map(v=>`<tr><td>${v.it}</td><td style="color:var(--muted)">${v.pl}</td><td><button class="spk" onclick="speak('${v.it.split(' ')[0]}')">🔊</button></td></tr>`).join('')}</table>`;
+  // Task
+  html+=buildTask(hs);
+  body.innerHTML=html;
+  postBuildTask(hs);
+  document.getElementById('popBg').classList.add('on');
+  document.getElementById('pop').classList.add('on');
+}
+function closePop(){
+  clearInterval(callTimer);
+  document.getElementById('popBg').classList.remove('on');
+  document.getElementById('pop').classList.remove('on');
+}
+function markDone(id){
+  if(doneTasks.has(id))return;
+  doneTasks.add(id);addStars(3,window.innerWidth/2,window.innerHeight/3);
+  renderVisited();updateSphereProg();updateUI();buildHSMarkers();
+  if(doneTasks.size>=5){setTimeout(()=>{document.getElementById('sResult').style.display='block';},600);}
+}
+
+/* ══════════ BUILD TASK ══════════ */
+function buildTask(hs){
+  const t=hs.task;const done=doneTasks.has(hs.id);
+  switch(hs.taskType){
+    case 'shopping': return buildShopping(t,done);
+    case 'phone': return buildPhone(done);
+    case 'job': return buildJob(t,done);
+    case 'drag': return buildDrag(t,done);
+    case 'blanks': return buildBlanks(t,done);
+    case 'quiz': return buildMiniQuiz(t,done,hs.id);
+    default: return '';
+  }
+}
+function postBuildTask(hs){
+  if(hs.taskType==='phone'&&!doneTasks.has(hs.id))initPhoneCall(hs);
+  if(hs.taskType==='drag')initDrag(hs);
+}
+
+/* ── SHOPPING LIST ── */
+function buildShopping(t,done){
+  if(done)return`<div class="task-box" style="background:rgba(46,125,90,.08);border-color:var(--success);text-align:center;padding:18px;"><div style="font-size:32px;margin-bottom:8px;">✅</div><div style="font-weight:700;color:var(--success);">Lista zakupów ukończona!</div></div>`;
+  shopChecked={};
+  return`<div class="task-box">
+    <div class="task-label">🛒 Lista della spesa</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px;line-height:1.5;">La mamma ha scritto la lista della spesa in italiano. Segna <strong>solo i prodotti che deve comprare</strong>!</div>
+    <div class="shop-list-title">📋 La lista di mamma: <strong>${t.list.map(x=>'il/la '+x).join(', ')}</strong></div>
+    <div class="shop-list">${t.items.map(item=>`<div class="shop-row" id="sr-${item.name}" onclick="toggleShop('${item.name}',${item.buy})">
+      <div class="shop-emo">${item.emo}</div>
+      <div><div class="shop-name">${item.name}</div><div class="shop-it">${item.it}</div></div>
+      <div class="shop-cb" id="scb-${item.name}"></div>
+    </div>`).join('')}</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div class="shop-progress" id="shopProg">Zaznaczono: 0/${t.list.length}</div>
+      <button class="btn btn-p btn-sm" id="shopSend" onclick="submitShopping()" disabled>Sprawdź listę</button>
+    </div>
+    <div class="task-fb" id="shopFb"></div>
+  </div>`;
+}
+function toggleShop(name,shouldBuy){
+  shopChecked[name]=!shopChecked[name];
+  const row=document.getElementById('sr-'+name);const cb=document.getElementById('scb-'+name);
+  row.classList.toggle('checked',shopChecked[name]);
+  cb.textContent=shopChecked[name]?'✓':'';
+  const n=Object.values(shopChecked).filter(Boolean).length;
+  document.getElementById('shopProg').textContent=`Zaznaczono: ${n}/${currentHS.task.list.length}`;
+  document.getElementById('shopSend').disabled=n===0;
+}
+function submitShopping(){
+  const t=currentHS.task;let ok=0,total=0;
+  t.items.forEach(item=>{
+    const checked=shopChecked[item.name]||false;
+    const row=document.getElementById('sr-'+item.name);
+    if(item.buy){total++;if(checked){ok++;row.classList.add('checked');}else row.classList.add('wrong-item');}
+    else{if(checked)row.classList.add('wrong-item');}
+    row.onclick=null;
+  });
+  const fb=document.getElementById('shopFb');fb.style.display='block';
+  const allOk=(ok===total&&t.items.filter(i=>!i.buy).every(i=>!shopChecked[i.name]));
+  if(allOk){fb.className='task-fb ok';fb.textContent=`✅ Perfetto! Kupiłeś/aś dokładnie to co było na liście! +3⭐`;markDone(currentHS.id);}
+  else{fb.className='task-fb err';fb.textContent=`✗ ${ok}/${total} poprawnych. Sprawdź zaznaczone produkty!`;}
+  document.getElementById('shopSend').disabled=true;
+}
+
+/* ── PHONE CALL ── */
+function buildPhone(done){
+  if(done)return`<div class="task-box" style="background:rgba(46,125,90,.08);border-color:var(--success);text-align:center;padding:18px;"><div style="font-size:32px;margin-bottom:8px;">✅</div><div style="font-weight:700;color:var(--success);">Rozmowa zakończona! Dostałeś/aś pracę!</div></div>`;
+  const t=currentHS.task;
+  return`<div class="task-box">
+    <div class="task-label">📞 Telefon przychodzący</div>
+    <div class="phone-wrap" id="phoneWrap">
+      <div class="phone-rings"><div class="pring"></div><div class="pring"></div><div class="pring"></div></div>
+      <span class="phone-emo">📱</span>
+      <div class="phone-caller">${t.caller}</div>
+      <div class="phone-sub">CHIAMATA IN ENTRATA</div>
+      <div class="phone-btns" id="phoneBtns">
+        <div style="text-align:center"><button class="pbtn pbtn-rej" onclick="rejectCall()">❌</button><div style="font-size:10px;color:rgba(200,190,255,.4);margin-top:7px;">Rifiuta</div></div>
+        <div style="text-align:center"><button class="pbtn pbtn-acc" onclick="acceptCall()">✅</button><div style="font-size:10px;color:rgba(200,190,255,.4);margin-top:7px;">Rispondi</div></div>
+      </div>
+    </div>
+    <div id="callBody" style="display:none;"></div>
+  </div>`;
+}
+function initPhoneCall(hs){callStep=0;callActive=false;}
+function rejectCall(){
+  document.getElementById('phoneBtns').innerHTML=`<div style="text-align:center;color:rgba(200,190,255,.5);font-size:13px;padding:14px;">Hai rifiutato la chiamata.<br><small>Riapri la finestra per riprovare!</small></div>`;
+}
+function acceptCall(){
+  callActive=true;callStep=0;
+  const t=currentHS.task;
+  document.getElementById('phoneBtns').style.display='none';
+  document.getElementById('callBody').style.display='block';
+  renderCallStep(t);
+}
+function renderCallStep(t){
+  if(callStep>=t.rounds.length){
+    document.getElementById('callBody').innerHTML=`<div style="text-align:center;padding:14px;background:rgba(46,125,90,.12);border:1.5px solid rgba(46,200,100,.4);border-radius:12px;"><div style="font-size:28px;margin-bottom:8px;">🎉</div><div style="font-weight:700;color:#a8ffb8;font-size:14px;">Brawo! Dostałeś/aś pracę w restauracji!</div><div style="font-size:12px;color:rgba(200,190,255,.5);margin-top:6px;">A presto, Marco ti aspetta!</div></div>`;
+    markDone(currentHS.id);return;
+  }
+  clearInterval(callTimer);callTimeLeft=15;
+  const r=t.rounds[callStep];
+  document.getElementById('callBody').innerHTML=`<div class="call-chat">
+    <div style="font-size:10px;font-weight:700;color:rgba(120,90,255,.7);letter-spacing:1px;margin-bottom:7px;font-family:'DM Mono',monospace;">📞 ${t.caller}</div>
+    <div class="call-tbar"><div class="call-tfill" id="callTfill" style="width:100%"></div></div>
+    <div class="call-msg">"${r.msg}"</div>
+    <div class="call-opts-grid" id="callOpts">${r.opts.map((o,i)=>`<button class="copt" onclick="pickCallOpt(${i})"><strong>${o.it}</strong><br><small style="opacity:.6">${o.pl}</small></button>`).join('')}</div>
+    <div id="callFb" style="display:none;font-size:12px;padding:8px 12px;border-radius:8px;margin-top:8px;"></div>
+  </div>`;
+  speak(r.msg);
+  callTimer=setInterval(()=>{
+    callTimeLeft--;
+    const bar=document.getElementById('callTfill');
+    if(bar)bar.style.width=(callTimeLeft/15*100)+'%';
+    if(callTimeLeft<=0){clearInterval(callTimer);pickCallOpt(r.opts.findIndex(o=>!o.c)||0,true);}
+  },1000);
+}
+function pickCallOpt(idx,timeout){
+  clearInterval(callTimer);
+  const t=currentHS.task;const r=t.rounds[callStep];const o=r.opts[idx];
+  document.querySelectorAll('.copt').forEach((b,i)=>{b.disabled=true;if(i===idx)b.classList.add(o.c?'ok':'err');});
+  const fb=document.getElementById('callFb');fb.style.display='block';
+  if(o.c){fb.style.cssText='background:rgba(46,125,90,.2);border:1px solid rgba(46,200,100,.4);color:#a8ffb8;';fb.textContent='✓ '+r.ok;addStars(1,window.innerWidth/2,window.innerHeight/4);}
+  else{fb.style.cssText='background:rgba(176,32,32,.2);border:1px solid rgba(255,80,80,.3);color:#ffb3b3;';fb.textContent='✗ '+r.err;}
+  setTimeout(()=>{callStep++;renderCallStep(t);},1800);
+}
+
+/* ── JOB APPLICATION ── */
+function buildJob(t,done){
+  if(done)return`<div class="task-box" style="background:rgba(46,125,90,.08);border-color:var(--success);text-align:center;padding:18px;"><div style="font-size:32px;margin-bottom:8px;">✅</div><div style="font-weight:700;color:var(--success);">Podanie złożone! Czekasz na odpowiedź!</div></div>`;
+  return`<div class="task-box">
+    <div class="task-label">💼 Offerta di Lavoro</div>
+    <div class="job-card">
+      <div class="job-header"><div class="job-logo">🏛️</div><div><div class="job-title">${t.title}</div><div class="job-sub">Municipio di San Castello · Estate 2024</div></div></div>
+      <div class="job-reqs">${t.reqs.map(r=>`<div class="job-req"><span class="remo">${r.split(' ')[0]}</span><span>${r.split(' ').slice(1).join(' ')}</span></div>`).join('')}</div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px;font-family:'DM Mono',monospace;">Compila il modulo:</div>
+    <div class="job-form" id="jobForm">
+      ${t.fields.map((f,i)=>f.type==='select'?
+        `<label style="font-size:12px;color:var(--muted);font-weight:700;">${f.label}<select class="job-select" id="jf-${i}" onchange="jobChange()"><option>${f.options[0]}</option>${f.options.slice(1).map(o=>`<option>${o}</option>`).join('')}</select></label>`:
+        `<label style="font-size:12px;color:var(--muted);font-weight:700;">${f.label}<input class="job-input" id="jf-${i}" placeholder="${f.placeholder}" oninput="jobChange()"></label>`
+      ).join('')}
+    </div>
+    <button class="btn btn-p" style="width:100%;margin-top:12px;" id="jobSend" onclick="submitJob()" disabled>Invia la candidatura →</button>
+    <div class="job-fb" id="jobFb"></div>
+  </div>`;
+}
+function jobChange(){
+  const t=currentHS.task;let filled=0;
+  t.fields.forEach((f,i)=>{const el=document.getElementById('jf-'+i);if(el&&el.value&&el.value!=='-- Scegli --'&&el.value.trim().length>3)filled++;});
+  document.getElementById('jobSend').disabled=filled<t.fields.length;
+}
+function submitJob(){
+  const t=currentHS.task;let score=0;
+  t.fields.forEach((f,i)=>{
+    const el=document.getElementById('jf-'+i);if(!el)return;
+    const val=(el.value||'').toLowerCase();
+    const kw=f.keyword?[f.keyword]:(f.keywords||[]);
+    if(kw.some(k=>val.includes(k.toLowerCase())))score++;
+  });
+  const fb=document.getElementById('jobFb');fb.style.display='block';
+  if(score>=3){fb.className='job-fb ok';fb.textContent=`✅ Perfetto! Podanie wypełnione poprawnie (${score}/${t.fields.length} fraz włoskich)! Dostałeś/aś pracę!`;markDone(currentHS.id);}
+  else{fb.className='job-fb err';fb.textContent=`Wypełnij formular po włosku! Wskazówka: zacznij od Mi chiamo... / Vengo da... / Perché mi piace...`;}
+}
+
+/* ── DRAG & DROP ORDER ── */
+function buildDrag(t,done){
+  if(done)return`<div class="task-box" style="background:rgba(46,125,90,.08);border-color:var(--success);text-align:center;padding:18px;"><div style="font-size:32px;margin-bottom:8px;">✅</div><div style="font-weight:700;color:var(--success);">Kolejność poprawna! Perfetto!</div></div>`;
+  dragOrder=[...t.shuffled];
+  return`<div class="task-box">
+    <div class="task-label">🔀 Metti in ordine</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:12px;">Przeciągnij dania, by ułożyć je we właściwej kolejności włoskiego pranzo (obiadu).</div>
+    <div class="drag-list" id="dragList"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+      <div style="font-size:11px;color:var(--muted);">💡 W tym porządku: antipasto → primo → secondo → dolce → caffè</div>
+      <button class="btn btn-p btn-sm" onclick="checkDrag()">Sprawdź!</button>
+    </div>
+    <div class="task-fb" id="dragFb"></div>
+  </div>`;
+}
+function initDrag(hs){
+  if(hs.taskType!=='drag')return;
+  renderDragList(hs.task);
+}
+function renderDragList(t){
+  const list=document.getElementById('dragList');if(!list)return;
+  list.innerHTML=dragOrder.map((origIdx,pos)=>{
+    const item=t.items[origIdx];
+    return`<div class="drag-item" id="di-${pos}" draggable="true" ondragstart="dragStart(${pos})" ondragover="dragOver(event,${pos})" ondrop="dragDrop(event,${pos})">
+      <span class="drag-handle">⠿</span>
+      <span>${item.text}</span>
+      <span class="drag-num">${pos+1}</span>
+    </div>`;
+  }).join('');
+}
+let dragSrcIdx=null;
+function dragStart(idx){dragSrcIdx=idx;document.getElementById('di-'+idx).classList.add('dragging');}
+function dragOver(e,idx){e.preventDefault();}
+function dragDrop(e,targetIdx){
+  e.preventDefault();
+  if(dragSrcIdx===null||dragSrcIdx===targetIdx)return;
+  document.getElementById('di-'+dragSrcIdx).classList.remove('dragging');
+  const tmp=dragOrder[dragSrcIdx];dragOrder[dragSrcIdx]=dragOrder[targetIdx];dragOrder[targetIdx]=tmp;
+  renderDragList(currentHS.task);
+  dragSrcIdx=null;
+}
+function checkDrag(){
+  const t=currentHS.task;let correct=0;
+  dragOrder.forEach((origIdx,pos)=>{
+    const item=t.items[origIdx];const div=document.getElementById('di-'+pos);
+    if(!div)return;
+    if(item.correct===pos){correct++;div.classList.add('correct-pos');}
+    else div.classList.add('wrong-pos');
+    div.setAttribute('draggable','false');div.ondragstart=null;div.ondragover=null;div.ondrop=null;
+  });
+  const fb=document.getElementById('dragFb');fb.style.display='block';
+  if(correct===t.items.length){fb.className='task-fb ok';fb.textContent=`✅ Perfetto! Kolejność idealna! +3⭐`;markDone(currentHS.id);}
+  else{fb.className='task-fb err';fb.textContent=`${correct}/${t.items.length} na właściwym miejscu. Spróbuj ponownie!`;dragOrder=[...t.shuffled];setTimeout(()=>renderDragList(t),1500);}
+}
+
+/* ── FILL BLANKS ── */
+function buildBlanks(t,done){
+  if(done)return`<div class="task-box" style="background:rgba(46,125,90,.08);border-color:var(--success);text-align:center;padding:18px;"><div style="font-size:32px;margin-bottom:8px;">✅</div><div style="font-weight:700;color:var(--success);">Wszystkie luki wypełnione poprawnie!</div></div>`;
+  blanksChecked=false;
+  return`<div class="task-box">
+    <div class="task-label">✏️ Completa il testo</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">Wpisz brakujące słowa w luki. Wskazówki pod każdym zdaniem.</div>
+    ${t.sentences.map((s,i)=>`<div style="margin-bottom:16px;">
+      <div class="fill-sentence">${s.before}<input class="blank" id="bl-${i}" placeholder="?" style="width:${s.blank.length*14+40}px">${s.after}</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px;font-style:italic;">💡 ${s.hint}</div>
+      <div id="blfb-${i}" style="font-size:12px;font-weight:700;margin-top:4px;display:none;"></div>
+    </div>`).join('')}
+    <button class="btn btn-p btn-sm" onclick="checkBlanks()">Sprawdź wszystkie</button>
+    <div class="task-fb" id="blanksFb" style="display:none;margin-top:10px;"></div>
+  </div>`;
+}
+function checkBlanks(){
+  if(blanksChecked)return;blanksChecked=true;
+  const t=currentHS.task;let correct=0;
+  t.sentences.forEach((s,i)=>{
+    const inp=document.getElementById('bl-'+i);if(!inp)return;
+    const val=inp.value.trim().toLowerCase();
+    const ok=s.ans.some(a=>a.toLowerCase()===val);
+    const fb=document.getElementById('blfb-'+i);fb.style.display='block';
+    inp.classList.add(ok?'ok':'err');inp.disabled=true;
+    if(ok){correct++;fb.textContent='✓';fb.style.color='var(--success)';}
+    else{fb.textContent=`✗ Poprawnie: ${s.blank}`;fb.style.color='var(--danger)';}
+  });
+  const allOk=correct===t.sentences.length;
+  const fb=document.getElementById('blanksFb');fb.style.display='block';
+  if(allOk){fb.className='task-fb ok';fb.textContent=`✅ Perfetto! Wszystkie ${correct}/${t.sentences.length} poprawne! +3⭐`;markDone(currentHS.id);}
+  else{fb.className='task-fb err';fb.textContent=`${correct}/${t.sentences.length} poprawnych. Sprawdź zaznaczone!`;}
+}
+
+/* ── MINI QUIZ ── */
+function buildMiniQuiz(t,done,hsId){
+  if(done)return`<div class="task-box" style="background:rgba(46,125,90,.08);border-color:var(--success);text-align:center;padding:18px;"><div style="font-size:32px;margin-bottom:8px;">✅</div><div style="font-weight:700;color:var(--success);">Mini-quiz ukończony!</div></div>`;
+  return`<div class="task-box">
+    <div class="task-label">❓ Mini-Quiz</div>
+    <div class="task-q">${t.q}</div>
+    <div class="mini-opts">${t.opts.map((o,i)=>`<button class="mopt" onclick="miniQuiz(${i},'${hsId}')">${o}</button>`).join('')}</div>
+    <div class="task-fb" id="mqFb"></div>
+  </div>`;
+}
+function miniQuiz(idx,hsId){
+  const hs=HS.find(h=>h.id===hsId);if(!hs)return;
+  const t=hs.task;
+  document.querySelectorAll('.mopt').forEach((b,i)=>{b.disabled=true;if(i===idx)b.classList.add(idx===t.ans?'ok':'err');if(i===t.ans)b.classList.add('ok');});
+  const fb=document.getElementById('mqFb');fb.style.display='block';
+  if(idx===t.ans){fb.className='task-fb ok';fb.textContent='✓ '+t.fb.ok;markDone(hsId);addStars(1);}
+  else{fb.className='task-fb err';fb.textContent='✗ '+t.fb.err;}
+}
+
+/* ══════════ MISSIONS ══════════ */
+function renderMissionList(){
+  document.getElementById('mCount').textContent='Lista';
+  document.getElementById('mPfill').style.width=(mDone.size/MISSIONS.length*100)+'%';
+  const el=document.getElementById('mContent');
+  el.innerHTML=`<div class="sc"><div class="stag">Missioni</div><div class="stitle">Scegli la missione!</div><div class="sdesc">5 misji o rosnącej trudności. Wykonuj je po kolei.</div><div style="display:flex;flex-direction:column;gap:12px;" id="mList"></div>${mDone.size===MISSIONS.length?`<div style="text-align:center;margin-top:16px;"><button class="btn btn-g" onclick="completeMod('mission');startMod('exam')">🎓 Egzamin końcowy!</button></div>`:''}</div>`;
+  const ml=document.getElementById('mList');
+  MISSIONS.forEach((m,i)=>{
+    const locked=i>0&&!mDone.has(MISSIONS[i-1].id),done=mDone.has(m.id);
+    const div=document.createElement('div');
+    div.style.cssText=`display:flex;align-items:center;gap:14px;padding:14px 18px;background:var(--card2);border:1.5px solid var(--border);border-radius:14px;cursor:${locked?'not-allowed':'pointer'};opacity:${locked?.5:1};transition:.2s;`;
+    if(done)div.style.borderColor='rgba(46,125,90,.35)';
+    div.innerHTML=`<span style="font-size:30px;">${m.emo}</span><div style="flex:1;"><div style="font-weight:700;font-size:15px;">${m.title} ${done?'✓':''}</div><div style="font-size:12px;color:var(--muted);">${m.npcName} · ${m.loc} · <span style="font-weight:700;color:var(--gold);">${m.level}</span></div></div>`;
+    if(!locked)div.onclick=()=>startMission(i);
+    ml.appendChild(div);
+  });
+}
+function startMission(idx){
+  mIdx=idx;mNpcStep=0;
+  const m=MISSIONS[idx];
+  document.getElementById('mCount').textContent=`${idx+1}/5`;
+  document.getElementById('mPfill').style.width=((idx+.5)/MISSIONS.length*100)+'%';
+  const el=document.getElementById('mContent');
+  if(m.type==='dialog')renderDialogM(m,el);
+  else if(m.type==='error_detect')renderErrorM(m,el);
+  else if(m.type==='translation')renderTransM(m,el);
+}
+function renderDialogM(m,el){
+  if(mNpcStep>=m.rounds.length){mDone.add(m.id);addStars(5);el.innerHTML=`<div class="sc"><div class="result"><span class="reme">🌟</span><div class="retitle">Missione completata!</div><div class="resub">„${m.title}" ukończona!</div><div class="rebtns"><button class="btn btn-p" onclick="renderMissionList()">← Lista</button></div></div></div>`;return;}
+  const r=m.rounds[mNpcStep];
+  el.innerHTML=`<div class="sc">
+    <div style="display:flex;align-items:center;gap:14px;padding:16px;background:linear-gradient(135deg,var(--dim),var(--gdim));border-radius:14px 14px 0 0;border-bottom:1.5px solid var(--border);margin:-28px -28px 20px;">
+      <span style="font-size:48px;animation:fl 3s ease-in-out infinite;">${m.npcEmo}</span>
+      <div><div style="font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--terra);">${m.npcName}</div><div style="font-size:11px;color:var(--muted);">📍 ${m.loc}</div></div>
+    </div>
+    <div style="background:var(--gdim);border:1.5px solid rgba(201,146,42,.22);border-radius:10px;padding:9px 13px;font-size:13px;color:var(--gold);margin-bottom:16px;font-weight:600;">${m.tip}</div>
+    <div style="display:flex;flex-direction:column;gap:12px;" id="clog"></div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-top:14px;" id="rArea"></div>
+    <div class="snav"><button class="btn btn-o btn-sm" onclick="renderMissionList()">← Lista</button><div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--terra);">Runda ${mNpcStep+1}/${m.rounds.length}</div></div>
+  </div>`;
+  appendCMsg(mNpcStep===0?m.intro:r.q,false,m.npcEmo);
+  speak(r.q);renderROpts(r,m);
+}
+function appendCMsg(txt,user,emo){
+  const log=document.getElementById('clog');if(!log)return;
+  const row=document.createElement('div');row.style.cssText=`display:flex;align-items:flex-end;gap:9px;${user?'flex-direction:row-reverse;':''}`;
+  row.innerHTML=`<div style="width:30px;height:30px;border-radius:50%;background:var(--card2);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;">${user?'🧑‍🎓':emo}</div><div style="max-width:72%;padding:10px 14px;border-radius:${user?'16px 16px 4px 16px':'16px 16px 16px 4px'};font-size:13px;line-height:1.55;background:${user?'linear-gradient(135deg,var(--terra),var(--terra2))':'var(--card2)'};${user?'color:#fff':'border:1.5px solid var(--border)'}">${txt}</div>`;
+  log.appendChild(row);log.scrollTop=log.scrollHeight;
+}
+function renderROpts(r,m){
+  const ra=document.getElementById('rArea');if(!ra)return;
+  ra.innerHTML=r.opts.map((o,i)=>`<button style="padding:10px 13px;background:var(--card);border:1.5px solid var(--border);border-radius:12px;cursor:pointer;font-size:12px;font-weight:700;font-family:'Lato',sans-serif;transition:.2s;text-align:left;display:flex;justify-content:space-between;gap:8px;" onmouseover="this.style.borderColor='var(--terra)'" onmouseout="this.style.borderColor='var(--border)'" onclick="pickMOpt(${i})"><span style="color:var(--terra);font-size:13px;">${o.it}</span><span style="font-size:11px;color:var(--muted);flex-shrink:0;">${o.pl}</span></button>`).join('');
+}
+function pickMOpt(idx){
+  const m=MISSIONS[mIdx];const r=m.rounds[mNpcStep];const o=r.opts[idx];
+  document.querySelectorAll('#rArea button').forEach(b=>b.disabled=true);
+  appendCMsg(o.it,true,m.npcEmo);
+  setTimeout(()=>{
+    const fb=document.createElement('div');fb.style.cssText=`padding:9px 13px;border-radius:10px;font-size:12px;font-weight:700;margin-top:4px;${o.c?'background:rgba(46,125,90,.1);border:1.5px solid var(--success);color:var(--success);':'background:rgba(176,32,32,.08);border:1.5px solid var(--danger);color:var(--danger);'}`;fb.textContent=(o.c?'✓ ':' ✗ ')+(o.c?r.ok:r.err);
+    document.getElementById('rArea').before(fb);
+    if(o.c)addStars(1,window.innerWidth*.6,window.innerHeight*.4);
+    document.getElementById('rArea').innerHTML=`<button class="btn btn-p" style="width:100%;" onclick="nextMRound()">${mNpcStep<m.rounds.length-1?'Dalej →':'✅ Zakończ'}</button>`;
+  },500);
+}
+function nextMRound(){mNpcStep++;renderDialogM(MISSIONS[mIdx],document.getElementById('mContent'));}
+function renderErrorM(m,el){
+  errSel={};
+  el.innerHTML=`<div class="sc"><div style="background:linear-gradient(135deg,var(--dim),var(--gdim));border-radius:12px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px;"><span style="font-size:40px;">${m.npcEmo}</span><div><div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--terra);">${m.npcName}</div><div style="font-size:11px;color:var(--muted);">${m.tip}</div></div></div>
+  ${m.sentences.map((s,si)=>`<div style="margin-bottom:18px;"><div style="font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;margin-bottom:7px;font-family:'DM Mono',monospace;">ZDANIE ${si+1}</div><div class="fill-sentence">${s.words.map((w,wi)=>w==='.'?'.':` <span style="padding:2px 6px;border-radius:5px;cursor:pointer;border:1px dashed rgba(181,52,28,.2);transition:.15s;display:inline-block;" id="ew-${si}-${wi}" onclick="toggleEW(${si},${wi})">${w}</span>`).join('')}</div><div id="efb-${si}" style="display:none;"></div></div>`).join('')}
+  <button class="btn btn-p btn-sm" onclick="checkErrors()">Sprawdź błędy</button><div class="snav"><button class="btn btn-o btn-sm" onclick="renderMissionList()">← Lista</button></div></div>`;
+}
+function toggleEW(si,wi){
+  const el=document.getElementById(`ew-${si}-${wi}`);
+  if(el.style.background.includes('0.1')){el.style.background='';el.style.borderColor='rgba(181,52,28,.2)';el.style.color='';errSel[si]=(errSel[si]||[]).filter(x=>x!==wi);}
+  else{el.style.background='rgba(176,32,32,.1)';el.style.borderColor='var(--danger)';el.style.color='var(--danger)';if(!errSel[si])errSel[si]=[];errSel[si].push(wi);}
+}
+function checkErrors(){
+  const m=MISSIONS[mIdx];let ok=0;
+  m.sentences.forEach((s,si)=>{
+    const sel=errSel[si]||[];const correct=sel.length===s.errors.length&&s.errors.every(e=>sel.includes(e));
+    if(correct)ok++;
+    const fb=document.getElementById(`efb-${si}`);if(fb){fb.style.display='block';fb.innerHTML=`<div style="font-size:12px;font-weight:700;margin-top:5px;padding:6px 10px;border-radius:7px;${correct?'background:rgba(46,125,90,.1);color:var(--success);':'background:rgba(176,32,32,.08);color:var(--danger);'}">${correct?'✓ Poprawnie!':'✗ Błąd: „'+s.words[s.errors[0]]+'" → „'+s.correct+'" — '+s.exp}</div>`;
+    }
+    s.errors.forEach(wi=>{const el=document.getElementById(`ew-${si}-${wi}`);if(el){el.style.background='rgba(46,125,90,.1)';el.style.color='var(--success)';el.style.borderColor='var(--success)';}});
+  });
+  setTimeout(()=>{
+    if(ok===m.sentences.length){mDone.add(m.id);addStars(ok*2);document.getElementById('mContent').innerHTML=`<div class="sc"><div class="result"><span class="reme">🕵️</span><div class="retitle">Tutti gli errori trovati!</div><div class="resub">Wynik: ${ok}/${m.sentences.length}. Ottimo detective!</div><div class="rebtns"><button class="btn btn-p" onclick="renderMissionList()">← Lista</button></div></div></div>`;}
+    else{const snav=document.querySelector('#mContent .snav');if(snav)snav.innerHTML+=`<span style="font-size:13px;font-weight:700;color:var(--terra);">Wynik: ${ok}/${m.sentences.length}</span><button class="btn btn-p btn-sm" onclick="startMission(mIdx)">Spróbuj ponownie</button>`;}
+  },500);
+}
+function renderTransM(m,el){
+  transAns={};
+  el.innerHTML=`<div class="sc"><div style="background:linear-gradient(135deg,var(--dim),var(--gdim));border-radius:12px;padding:14px 18px;margin-bottom:18px;display:flex;align-items:center;gap:12px;"><span style="font-size:40px;">${m.npcEmo}</span><div><div style="font-family:'Playfair Display',serif;font-size:15px;font-weight:700;color:var(--terra);">${m.npcName}</div><div style="font-size:11px;color:var(--muted);">${m.tip}</div></div></div>
+  ${m.translations.map((t,ti)=>`<div style="background:var(--card2);border:1.5px solid var(--border);border-radius:13px;padding:16px;margin-bottom:14px;"><div style="font-family:'Playfair Display',serif;font-size:18px;font-style:italic;color:var(--terra);margin-bottom:10px;">${t.pl}</div><div style="font-size:11px;color:var(--muted);margin-bottom:8px;font-style:italic;">💡 ${t.hint}</div><input style="width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:10px;font-size:13px;font-family:'Lato',sans-serif;color:var(--text);background:var(--card);outline:none;transition:.2s;" placeholder="Scrivi in italiano..." oninput="transChange(${ti},this.value)" id="ti-${ti}"><div id="tfb-${ti}" style="font-size:12px;margin-top:6px;display:none;"></div></div>`).join('')}
+  <button class="btn btn-p btn-sm" id="transSend" onclick="submitTrans()" disabled>Invia traduzioni</button>
+  <div class="snav"><button class="btn btn-o btn-sm" onclick="renderMissionList()">← Lista</button></div></div>`;
+}
+function transChange(ti,val){
+  transAns[ti]=val;
+  const t=MISSIONS[mIdx].translations[ti];const low=val.toLowerCase();const found=t.kw.filter(k=>low.includes(k));
+  const fb=document.getElementById('tfb-'+ti);if(fb){fb.style.display=val.length>5?'block':'none';fb.textContent=found.length>=2?`✓ ${found.length}/${t.kw.length} słów: ${found.join(', ')}`:`Użyj: ${t.kw.join(', ')}...`;fb.style.color=found.length>=2?'var(--success)':'var(--muted)';}
+  const all=MISSIONS[mIdx].translations.every((_,i)=>(transAns[i]||'').length>5);
+  document.getElementById('transSend').disabled=!all;
+}
+function submitTrans(){
+  const m=MISSIONS[mIdx];let pts=0;
+  m.translations.forEach((t,ti)=>{const found=t.kw.filter(k=>(transAns[ti]||'').toLowerCase().includes(k));pts+=found.length;});
+  mDone.add(m.id);addStars(pts);
+  document.getElementById('mContent').innerHTML=`<div class="sc"><div class="result"><span class="reme">🛒</span><div class="retitle">Traduzioni inviate!</div><div class="resub">Tłumaczenia ocenione! Zdobyłeś/aś ${pts} pkt za słowa kluczowe.</div><div class="rebtns"><button class="btn btn-p" onclick="renderMissionList()">← Lista</button></div></div></div>`;
+}
+
+/* ══════════ EXAM ══════════ */
+function renderExam(){
+  clearInterval(eTimer);
+  if(eIdx>=EQ.length){showCert();return;}
+  eAnswered=false;eTime=30;
+  const q=EQ[eIdx];
+  document.getElementById('eCount').textContent=`${eIdx+1}/20`;
+  document.getElementById('ePfill').style.width=((eIdx+1)/20*100)+'%';
+  document.getElementById('eContent').innerHTML=`<div class="sc">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+      <div style="font-family:'DM Mono',monospace;font-size:11px;font-weight:700;color:var(--terra);letter-spacing:1px;">${q.cat}</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button style="background:var(--gdim);border:1.5px solid rgba(201,146,42,.3);color:var(--gold);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;font-family:'Lato',sans-serif;" id="skipBtn" onclick="skipQ()" ${eSkips<=0?'disabled':''}>⭐×2 Pomiń (${eSkips})</button>
+        <div style="font-family:'DM Mono',monospace;font-size:20px;font-weight:700;background:var(--dim);padding:5px 13px;border-radius:9px;border:1.5px solid var(--border);" id="eTimer">0:30</div>
+      </div>
+    </div>
+    <div style="font-size:19px;font-weight:700;color:var(--text);margin-bottom:8px;line-height:1.4;">${q.q}</div>
+    ${q.it?`<div style="font-family:'Playfair Display',serif;font-size:24px;font-style:italic;color:var(--terra);margin-bottom:20px;">${q.it}</div>`:''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;" id="eOpts">
+      ${q.opts.map((o,i)=>`<button style="padding:13px 15px;background:var(--card2);border:2px solid var(--border);border-radius:13px;cursor:pointer;font-size:14px;font-weight:700;color:var(--text);font-family:'Lato',sans-serif;transition:.2s;text-align:center;" id="eo${i}" onclick="answerE(${i})" onmouseover="if(!this.disabled)this.style.borderColor='var(--terra)'" onmouseout="if(!this.style.background.includes('rgba'))this.style.borderColor='var(--border)'">${o}</button>`).join('')}
+    </div>
+    <div style="padding:11px 15px;border-radius:12px;font-size:13px;font-weight:700;display:none;margin-bottom:12px;" id="eFb"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1.5px solid var(--border);">
+      <div style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);">Wynik: ${eScore}/${eIdx} · ⭐ ${stars}</div>
+      <button class="btn btn-p btn-sm" id="eNext" onclick="eIdx++;renderExam()" disabled>${eIdx===EQ.length-1?'Certyfikat ✅':'Dalej →'}</button>
+    </div>
+  </div>`;
+  eTimer=setInterval(()=>{
+    eTime--;const el=document.getElementById('eTimer');if(!el)return;
+    el.textContent=`0:${String(eTime).padStart(2,'0')}`;
+    if(eTime<=8){el.style.color='var(--danger)';el.style.borderColor='rgba(176,32,32,.3)';}
+    if(eTime<=0){clearInterval(eTimer);if(!eAnswered)answerE(-1);}
+  },1000);
+}
+function answerE(idx){
+  if(eAnswered)return;eAnswered=true;clearInterval(eTimer);
+  const q=EQ[eIdx];const ok=idx===q.ans;
+  document.querySelectorAll('[id^=eo]').forEach((b,i)=>{b.disabled=true;if(i===idx)b.style.background=ok?'rgba(46,125,90,.15)':'rgba(176,32,32,.08)';if(i===q.ans)b.style.background='rgba(46,125,90,.15)';if(i===idx)b.style.borderColor=ok?'var(--success)':'var(--danger)';if(i===q.ans)b.style.borderColor='var(--success)';});
+  const fb=document.getElementById('eFb');fb.style.display='block';
+  if(ok){eScore++;fb.style.cssText='padding:11px 15px;border-radius:12px;font-size:13px;font-weight:700;display:block;background:rgba(46,125,90,.1);border:1.5px solid var(--success);color:var(--success);';fb.textContent='✅ '+q.exp;addStars(1,window.innerWidth*.6,window.innerHeight*.5);}
+  else{fb.style.cssText='padding:11px 15px;border-radius:12px;font-size:13px;font-weight:700;display:block;background:rgba(176,32,32,.08);border:1.5px solid var(--danger);color:var(--danger);';fb.textContent=(idx===-1?'⏱ Czas! ':'✗ ')+q.exp;}
+  document.getElementById('eNext').disabled=false;
+}
+function skipQ(){if(eSkips<=0||stars<2)return;eSkips--;stars-=2;document.getElementById('sEl').textContent=stars;clearInterval(eTimer);eAnswered=true;const q=EQ[eIdx];document.getElementById('eo'+q.ans).style.background='rgba(46,125,90,.15)';document.getElementById('eo'+q.ans).style.borderColor='var(--success)';document.querySelectorAll('[id^=eo]').forEach(b=>b.disabled=true);const fb=document.getElementById('eFb');fb.style.cssText='padding:11px 15px;border-radius:12px;font-size:13px;font-weight:700;display:block;background:var(--gdim);border:1.5px solid rgba(201,146,42,.3);color:var(--gold);';fb.textContent='⭐ Pominięto. Poprawna: '+q.opts[q.ans]+' — '+q.exp;document.getElementById('eNext').disabled=false;}
+function showCert(){
+  clearInterval(eTimer);completeMod('exam');
+  const pct=Math.round(eScore/EQ.length*100);let lvl='A2',clr='var(--success)',msg='Continua a studiare!';
+  if(pct>=75){lvl='B1';clr='var(--gold)';msg='Molto bene! Jesteś na poziomie B1!';}
+  if(pct>=90){lvl='B1+';clr='var(--terra)';msg='Eccellente! Prawie płynny poziom!';}
+  const s=pct>=80?'⭐⭐⭐':pct>=60?'⭐⭐':'⭐';
+  document.getElementById('eContent').innerHTML=`<div class="sc"><div style="background:linear-gradient(135deg,var(--card),var(--card2));border:3px solid var(--gold);border-radius:22px;padding:36px;text-align:center;box-shadow:0 0 40px rgba(201,146,42,.15);">
+    <div style="font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;">EduAir · San Castello · Certificato</div>
+    <div style="font-size:44px;margin:8px 0;">🎓</div>
+    <div style="font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:var(--terra);margin-bottom:6px;">Certificato di Italiano</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:18px;">rilasciato a — Studente</div>
+    <div style="font-family:'DM Mono',monospace;font-size:48px;font-weight:700;color:${clr};margin:8px 0;">${eScore}/20</div>
+    <div style="font-family:'Playfair Display',serif;font-size:20px;font-style:italic;color:var(--text);margin-bottom:18px;">Livello: ${lvl}</div>
+    <div style="font-size:28px;letter-spacing:6px;margin-bottom:18px;">${s}</div>
+    <div style="font-size:14px;color:var(--muted);margin-bottom:22px;">${msg}</div>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn btn-p" onclick="eIdx=0;eScore=0;eSkips=2;renderExam()">🔄 Ponów</button>
+      <button class="btn btn-o" onclick="goHome()">Menu</button>
+    </div>
+  </div></div>`;
+}
+
+/* ══ BOOT ══ */
+updateUI();drawSF();
+</script>
+</body>
+</html>

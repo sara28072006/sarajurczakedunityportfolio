@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edunity — Test My Way ULTIMATE</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;0,14..32,900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07060e;
+  --surface:rgba(255,255,255,0.04);
+  --border:rgba(255,255,255,0.08);
+  --border-2:rgba(255,255,255,0.14);
+  --text:#f2f2f7;
+  --text-2:rgba(242,242,247,0.55);
+  --text-3:rgba(242,242,247,0.28);
+  --metal-1:#E8E8EE;
+  --metal-2:#A8A8B8;
+  --grad-metal:linear-gradient(135deg,#E2E2EA 0%,#B4B4C4 35%,#D0D0DC 55%,#8888A0 100%);
+  --grad-metal-b:linear-gradient(135deg,#FFFFFF 0%,#C4C4D4 40%,#8888A0 100%);
+  --grad-gold:linear-gradient(135deg,#FFD60A,#FF9F0A);
+  --metal-glow:rgba(180,180,210,.18);
+  --blue:#0A84FF;
+  --purple:#BF5AF2;
+  --green:#30D158;
+  --red:#FF3B30;
+  --orange:#FF9F0A;
+  --spring:cubic-bezier(0.34,1.56,0.64,1);
+  --smooth:cubic-bezier(0.2,0.8,0.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+
+/* AMBIENT */
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.ambient::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 20% 20%,rgba(191,90,242,.09) 0%,transparent 55%),radial-gradient(ellipse at 80% 80%,rgba(10,132,255,.08) 0%,transparent 50%),radial-gradient(ellipse at 50% 0%,rgba(180,180,210,.04) 0%,transparent 40%);}
+.ambient-canvas{position:absolute;inset:0;width:100%;height:100%;}
+
+/* BACK */
+.back-btn{position:fixed;top:20px;left:20px;z-index:100;display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:20px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text-2);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s var(--spring);text-decoration:none;letter-spacing:-.01em;}
+.back-btn:hover{background:rgba(255,255,255,.1);color:var(--text);}
+
+/* WRAPPER & SCREENS */
+.test-wrapper{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:80px 20px 60px;}
+.screen{display:none; width: 100%; max-width: 600px;}
+.screen.active{display:block;animation:fadeUp .5s var(--smooth) forwards;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+
+/* BUTTONS */
+.btn-primary{padding:11px 28px;border-radius:14px;background:var(--grad-metal);color:#08080f;font-size:.84rem;font-weight:700;border:none;cursor:pointer;transition:all .2s var(--spring);display:inline-flex;align-items:center;gap:7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 3px 12px var(--metal-glow);}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 8px 22px var(--metal-glow);}
+.btn-primary:active{transform:scale(0.97);}
+.btn-primary:disabled{opacity:.35;pointer-events:none;}
+.btn-primary svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:round;}
+.btn-secondary{padding:11px 20px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text-2);font-size:.84rem;font-weight:600;cursor:pointer;transition:all .2s;}
+.btn-secondary:hover{background:rgba(255,255,255,.09);}
+.btn-secondary:active{transform:scale(0.97);}
+
+/* STAGE HEADER */
+.stage-header{width:100%;margin-bottom:26px;}
+.stage-dots{display:flex;gap:6px;justify-content:center;margin-bottom:18px;}
+.sdot{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12);transition:all .35s var(--smooth);}
+.sdot.done{background:var(--metal-2);}
+.sdot.active{width:22px;border-radius:4px;background:var(--grad-metal);}
+.stage-lbl{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-3);text-align:center;margin-bottom:4px;}
+.stage-ctr{font-size:.7rem;font-weight:600;color:var(--text-3);text-align:center;margin-bottom:10px;}
+.mini-bar{height:2px;background:rgba(255,255,255,.07);border-radius:1px;overflow:hidden;}
+.mini-bar-fill{height:100%;background:var(--grad-metal);border-radius:1px;transition:width .3s var(--smooth);}
+
+/* CARD & NAVIGATION */
+.card{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:26px;padding:34px 30px;margin-bottom:16px;backdrop-filter:blur(40px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 40px rgba(0,0,0,.22);}
+.nav-row{display:flex;gap:10px;justify-content:flex-end;align-items:center;}
+
+/* INTRO */
+.intro-screen{max-width:680px;text-align:center;}
+.intro-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 16px;border-radius:12px;background:linear-gradient(135deg,rgba(200,200,220,.1),rgba(130,130,160,.07));border:1px solid rgba(180,180,210,.18);color:var(--metal-2);font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:22px;}
+.intro-title{font-size:3.1rem;font-weight:800;letter-spacing:-.05em;line-height:1.04;margin-bottom:12px;}
+.intro-title em{font-style:normal;background:var(--grad-metal);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.intro-sub{font-size:.97rem;color:var(--text-2);line-height:1.6;max-width:500px;margin:0 auto 32px;}
+.intro-stages{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:34px;text-align:left;}
+.istage{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:var(--surface);border:1px solid var(--border);}
+.istage-num{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:800;flex-shrink:0;background:var(--grad-metal);color:#08080f;}
+.istage-info{flex:1;}
+.istage-name{font-size:.82rem;font-weight:700;margin-bottom:2px;}
+.istage-desc{font-size:.65rem;color:var(--text-3);}
+.start-btn{display:inline-flex;align-items:center;gap:9px;padding:16px 44px;border-radius:22px;background:var(--grad-metal);color:#08080f;font-size:1rem;font-weight:700;border:none;cursor:pointer;transition:all .25s var(--spring);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 28px var(--metal-glow);}
+.start-btn:hover{transform:translateY(-3px) scale(1.02);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 14px 36px var(--metal-glow);}
+.start-btn:active{transform:scale(0.97);}
+
+/* QUIZ (CLOSED QUESTIONS) */
+.quiz-category-badge{display:inline-flex;padding:4px 12px;border-radius:9px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:14px;background:rgba(255,255,255,.05);color:var(--metal-2);border:1px solid var(--border);}
+.question-text{font-size:1.2rem;font-weight:700;line-height:1.4;margin-bottom:20px;letter-spacing:-.025em;}
+.options-grid{display:flex;flex-direction:column;gap:10px;}
+.option-btn{display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:16px;background:rgba(255,255,255,.03);border:1.5px solid var(--border);color:var(--text);cursor:pointer;transition:all .2s var(--spring);text-align:left;font-size:.875rem;font-weight:500;}
+.option-btn:hover{background:rgba(255,255,255,.07);transform:translateX(4px);}
+.option-btn.selected{border-color:var(--metal-2);background:rgba(255,255,255,.1);}
+.option-btn.selected .opt-radio{background:var(--grad-metal);border-color:transparent;}
+.opt-radio{width:20px;height:20px;border-radius:50%;border:2px solid rgba(255,255,255,.2);flex-shrink:0;transition:all .2s;}
+
+/* SLIDERS (Unified) */
+.dslider-labels{display:flex;justify-content:space-between;gap:12px;margin-bottom:10px;}
+.dslider-label{font-size:.7rem;font-weight:600;color:var(--text-2);max-width:44%;}
+.dslider-label.r{text-align:right;}
+input.dsl{width:100%;-webkit-appearance:none;height:5px;border-radius:3px;background:rgba(255,255,255,.1);outline:none;cursor:pointer;}
+input.dsl::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--grad-metal);cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.55);}
+.dval-row{display:flex;justify-content:center;margin-top:10px;}
+.dval{font-size:1.2rem;font-weight:800;background:var(--grad-metal);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+
+/* VOICE */
+.mic-area{display:flex;flex-direction:column;align-items:center;gap:14px;}
+.mic-btn{width:78px;height:78px;border-radius:50%;border:1.5px solid var(--border-2);background:rgba(255,255,255,.055);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s var(--spring);}
+.mic-btn:hover{background:rgba(255,255,255,.09);transform:scale(1.04);}
+.mic-btn.recording{background:rgba(255,59,48,.14);border-color:rgba(255,59,48,.45);animation:micPulse 1.4s infinite;}
+@keyframes micPulse{0%{box-shadow:0 0 0 0 rgba(255,59,48,.35);}70%{box-shadow:0 0 0 16px rgba(255,59,48,0);}100%{box-shadow:0 0 0 0 rgba(255,59,48,0);}}
+.mic-btn svg{width:26px;height:26px;fill:none;stroke:var(--metal-2);stroke-width:1.8;stroke-linecap:round;}
+.waveform{width:100%;height:46px;display:flex;align-items:center;justify-content:center;gap:3px;}
+.wbar{width:3px;border-radius:2px;background:var(--grad-metal);opacity:.25;height:4px;transition:height .08s ease;}
+.wbar.lit{opacity:.9;}
+.mic-status{font-size:.76rem;color:var(--text-3);text-align:center;}
+.transcript{width:100%;min-height:42px;padding:11px 15px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);font-size:.8rem;color:var(--text-2);font-style:italic;display:none;}
+.transcript.show{display:block;}
+
+/* REFLEX (Stroop & Memory) */
+.reflex-lbl{font-size:.66rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-3);margin-bottom:8px;}
+.reflex-instr{font-size:1.08rem;font-weight:700;line-height:1.4;margin-bottom:24px;}
+.stroop-word{font-size:3.4rem;font-weight:800;text-align:center;margin:16px 0 26px;user-select:none;}
+.stroop-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.stroop-btn{padding:14px 10px;border-radius:15px;border:1.5px solid var(--border);background:rgba(255,255,255,.04);cursor:pointer;font-size:.88rem;font-weight:700;transition:all .15s var(--spring);color:var(--text);}
+.stroop-btn:hover{background:rgba(255,255,255,.08);}
+.stroop-btn.ok{background:rgba(48,209,88,.14);border-color:rgba(48,209,88,.45);}
+.stroop-btn.bad{background:rgba(255,59,48,.1);border-color:rgba(255,59,48,.35);}
+.mem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:270px;margin:0 auto 18px;}
+.mtile{aspect-ratio:1;border-radius:15px;background:rgba(255,255,255,.055);border:1.5px solid var(--border);cursor:pointer;transition:all .18s;}
+.mtile:hover{background:rgba(255,255,255,.1);}
+.mtile.lit{background:var(--grad-metal);box-shadow:0 0 16px rgba(160,160,200,.22);}
+.mtile.sel{background:rgba(10,132,255,.22);border-color:rgba(10,132,255,.55);}
+.mtile.ok{background:rgba(48,209,88,.18);border-color:rgba(48,209,88,.45);}
+.mtile.bad{background:rgba(255,59,48,.14);border-color:rgba(255,59,48,.35);}
+
+/* DRAG & DROP PRIORITY */
+.priority-title{font-size:.72rem;font-weight:600;color:var(--text-2);text-align:center;margin-bottom:14px;}
+.priority-pool{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:48px;padding:10px;border-radius:15px;border:1.5px dashed rgba(255,255,255,.07);margin-bottom:16px;}
+.pcap{padding:10px 17px;border-radius:22px;font-size:.8rem;font-weight:600;cursor:grab;background:rgba(255,255,255,.07);border:1px solid var(--border);transition:all .15s;user-select:none;}
+.pcap:hover{background:rgba(255,255,255,.12);transform:scale(1.04);}
+.pcap.placed{background:rgba(255,255,255,.04);color:var(--text-2);}
+.priority-podium{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;}
+.pslot{min-height:56px;border-radius:13px;border:1.5px dashed rgba(255,255,255,.09);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 5px;}
+.pslot.over{border-color:var(--metal-2);background:rgba(180,180,210,.04);}
+.pslot-num{font-size:.58rem;font-weight:700;color:var(--text-3);text-transform:uppercase;}
+
+/* RESULTS & ANALYSIS */
+.orb{width:118px;height:118px;margin:0 auto 22px;position:relative;}
+.orb-core{width:100%;height:100%;border-radius:50%;background:conic-gradient(from 0deg,#E0E0E8,#8888A0,#BF5AF2,#0A84FF,#30D158,#E0E0E8);animation:spin 3s linear infinite;filter:blur(2px);}
+@keyframes spin{to{transform:rotate(360deg)}}
+.orb-inner{position:absolute;inset:8px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;}
+.astep{display:flex;align-items:center;gap:12px;padding:11px 15px;border-radius:13px;background:var(--surface);border:1px solid var(--border);margin-bottom:8px;text-align:left;}
+.astep-ico{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;}
+.astep.active .astep-ico{animation:aPulse 1.2s infinite alternate;}
+@keyframes aPulse{0%{box-shadow:0 0 0 0 rgba(160,160,200,.3)}100%{box-shadow:0 0 0 6px rgba(160,160,200,0)}}
+.res-hero{text-align:center;margin-bottom:30px;}
+.res-type-title{font-size:2.9rem;font-weight:800;line-height:1.05;margin-bottom:10px;}
+.res-type-title em{font-style:normal;background:var(--grad-metal);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.res-chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:28px;}
+.res-chip{padding:6px 14px;border-radius:20px;font-size:.72rem;font-weight:600;}
+.res-rt-row{display:flex;gap:9px;justify-content:center;margin-bottom:26px;flex-wrap:wrap;}
+.res-rt-card{padding:12px 18px;border-radius:16px;background:var(--surface);border:1px solid var(--border);text-align:center;min-width:106px;}
+.res-rt-val{font-size:1.35rem;font-weight:800;background:var(--grad-metal);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+@media(max-width:600px){.res-grid{grid-template-columns:1fr;}}
+.res-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px;}
+.res-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.res-bar-track{flex:1;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;}
+.res-bar-fill{height:100%;border-radius:3px;transition:width 1.4s var(--smooth);}
+.res-career-row{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);margin-bottom:5px;}
+.res-career-rank{width:21px;height:21px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:800;flex-shrink:0;}
+.res-ins-item{display:flex;align-items:flex-start;gap:9px;padding:11px;border-radius:13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.04);margin-bottom:8px;}
+
+/* SCREEN FLASH */
+@keyframes flashG{0%,100%{box-shadow:inset 0 0 0 3px transparent}50%{box-shadow:inset 0 0 0 3px rgba(48,209,88,.38)}}
+@keyframes flashR{0%,100%{box-shadow:inset 0 0 0 3px transparent}50%{box-shadow:inset 0 0 0 3px rgba(255,59,48,.32)}}
+body.fg{animation:flashG .4s ease;}
+body.fr{animation:flashR .4s ease;}
+</style>
+</head>
+<body>
+
+<div class="ambient"><canvas class="ambient-canvas" id="ambientCanvas"></canvas></div>
+<a href="postep.html" class="back-btn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Wróć</a>
+
+<div class="test-wrapper">
+
+<div class="screen active" id="introScreen" style="max-width:680px;">
+  <div class="intro-badge">Test My Way Ultimate</div>
+  <div class="intro-title">Zbadaj swój umysł<br><em>w 360 stopniach</em></div>
+  <div class="intro-sub">Najbardziej zaawansowana fuzja klasycznej psychometrii i interaktywnych testów kognitywnych AI.</div>
+  
+  <div class="intro-stages">
+    <div class="istage"><div class="istage-num">1</div><div class="istage-info"><div class="istage-name">Fundamenty</div><div class="istage-desc">VARK i Profil Osobowości</div></div></div>
+    <div class="istage"><div class="istage-num">2</div><div class="istage-info"><div class="istage-name">Ekspresja</div><div class="istage-desc">Analiza mowy i komunikacji</div></div></div>
+    <div class="istage"><div class="istage-num">3</div><div class="istage-info"><div class="istage-name">Refleks</div><div class="istage-desc">Stroop i Pamięć pod presją</div></div></div>
+    <div class="istage"><div class="istage-num">4</div><div class="istage-info"><div class="istage-name">Priorytety</div><div class="istage-desc">Dylematy i wartości życiowe</div></div></div>
+  </div>
+  
+  <button class="start-btn" onclick="startTest()">Rozpocznij test <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+</div>
+
+<div class="screen" id="quizScreen">
+  <div class="stage-header">
+    <div class="stage-lbl" id="qModuleLbl">Etap 1 · Fundamenty</div>
+    <div class="stage-ctr" id="qCtr"></div>
+    <div class="mini-bar"><div class="mini-bar-fill" id="qBarFill"></div></div>
+  </div>
+  <div id="qContainer" class="card"></div>
+  <div class="nav-row">
+    <button class="btn-secondary" id="qBackBtn" onclick="prevQ()" style="display:none;">Wstecz</button>
+    <button class="btn-primary" id="qNextBtn" onclick="nextQ()" disabled>Dalej <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<div class="screen" id="voiceScreen">
+  <div class="stage-header">
+    <div class="stage-lbl">Etap 2 · Ekspresja i Komunikacja</div>
+    <div class="stage-ctr" id="vCtr"></div>
+    <div class="mini-bar"><div class="mini-bar-fill" id="vBarFill"></div></div>
+  </div>
+  <div class="card">
+    <div class="question-text" id="vQuestion"></div>
+    <div class="mic-area">
+      <button class="mic-btn" id="micBtn" onclick="toggleRec()"><svg viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="8" y1="22" x2="16" y2="22"/></svg></button>
+      <div class="waveform" id="waveform"></div>
+      <div class="mic-status" id="micStatus">Kliknij mikrofon i mów (lub pomiń)</div>
+      <div class="transcript" id="transcriptBox"></div>
+    </div>
+  </div>
+  <div class="nav-row">
+    <button class="btn-secondary" onclick="skipVoice()">Pomiń</button>
+    <button class="btn-primary" id="vNextBtn" onclick="nextVoice()" disabled>Dalej <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<div class="screen" id="reflexScreen">
+  <div class="stage-header">
+    <div class="stage-lbl">Etap 3 · Reakcja i Pamięć</div>
+    <div class="stage-ctr" id="rCtr"></div>
+    <div class="mini-bar"><div class="mini-bar-fill" id="rBarFill"></div></div>
+  </div>
+  <div id="reflexContent"></div>
+  <div class="nav-row" id="reflexNav" style="display:none;">
+    <button class="btn-primary" id="reflexNextBtn" onclick="nextReflex()">Zaczynamy <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<div class="screen" id="dilemmaScreen">
+  <div class="stage-header">
+    <div class="stage-lbl">Etap 4 · Priorytety i Wartości</div>
+    <div class="stage-ctr" id="dCtr"></div>
+    <div class="mini-bar"><div class="mini-bar-fill" id="dBarFill"></div></div>
+  </div>
+  <div id="dilemmaContent"></div>
+  <div class="nav-row" style="margin-top:14px;">
+    <button class="btn-primary" id="dNextBtn" onclick="nextDilemma()">Dalej <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg></button>
+  </div>
+</div>
+
+<div class="screen" id="analysisScreen" style="max-width:460px; text-align:center;">
+  <div class="orb"><div class="orb-core"></div>
+    <div class="orb-inner"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#A8A8B8" stroke-width="1.5"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 1 1 7.072 0l-.548.547A3.374 3.374 0 0 0 14 18.469V19a2 2 0 1 1-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
+  </div>
+  <h2 style="margin-bottom: 10px;">Synteza danych...</h2>
+  <div class="intro-sub" style="margin-bottom:20px;">Łączę Twoje odpowiedzi z czasem reakcji i głosem.</div>
+  <div id="aSteps"></div>
+</div>
+
+<div class="screen" id="resultsScreen" style="max-width:780px;">
+  <div class="res-hero">
+    <div class="res-type-title" id="resTitle"></div>
+    <div class="intro-sub" id="resDesc" style="margin: 10px auto 20px;"></div>
+    <div class="res-chips" id="resChips"></div>
+  </div>
+  <div class="res-rt-row" id="resRt"></div>
+  <div class="res-grid">
+    <div class="res-card"><div class="stage-lbl" style="text-align:left; margin-bottom:15px;">Twój Styl Uczenia się</div><div id="resVark"></div></div>
+    <div class="res-card"><div class="stage-lbl" style="text-align:left; margin-bottom:15px;">Dopasowanie Kariery</div><div id="resCareers"></div></div>
+    <div class="res-card" style="grid-column: 1 / -1;"><div class="stage-lbl" style="text-align:left; margin-bottom:15px;">Kluczowe Odkrycia AI</div><div id="resInsights" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px;"></div></div>
+  </div>
+  <div style="text-align:center; margin-top:30px;">
+    <button class="btn-primary" onclick="window.location.href='postep.html'">Zapisz wyniki w profilu</button>
+  </div>
+</div>
+
+</div>
+
+<script>
+/* ── AMBIENT CANVAS ── */
+(()=>{const c=document.getElementById('ambientCanvas'),ctx=c.getContext('2d');let W,H;const pts=[];
+function resize(){W=c.width=window.innerWidth;H=c.height=window.innerHeight;}
+function init(){pts.length=0;const cols=[[180,180,210,.06],[191,90,242,.07],[10,132,255,.07],[160,160,200,.05],[48,209,88,.05]];
+  for(let i=0;i<5;i++)pts.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.25,vy:(Math.random()-.5)*.25,r:Math.random()*.38*Math.min(W,H)+.14*Math.min(W,H),c:cols[i]});}
+function draw(){ctx.clearRect(0,0,W,H);for(const p of pts){const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);const[r,g2,b,a]=p.c;g.addColorStop(0,`rgba(${r},${g2},${b},${a})`);g.addColorStop(1,`rgba(${r},${g2},${b},0)`);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);p.x+=p.vx;p.y+=p.vy;if(p.x<-p.r)p.x=W+p.r;if(p.x>W+p.r)p.x=-p.r;if(p.y<-p.r)p.y=H+p.r;if(p.y>H+p.r)p.y=-p.r;}requestAnimationFrame(draw);}
+resize();init();draw();window.addEventListener('resize',resize);})();
+
+/* ── SCREEN MGR ── */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function startTest(){ showScreen('quizScreen'); renderQ(0); }
+
+/* ── DATA STORAGE ── */
+let qAnswers = [];
+let voiceData = [];
+let rResults = [];
+let dAnswers = [];
+
+/* =========================================================
+   STAGE 1: SELECTED CLOSED QUESTIONS (Top 18 from V1)
+   ========================================================= */
+const CQ = [
+  {t:'choice',q:'Kiedy uczysz się nowego tematu, co pomaga Ci najbardziej?',o:['Czytam podręcznik / artykuł','Oglądam schematy i diagramy','Słucham wykładu','Buduję i testuję w praktyce']},
+  {t:'choice',q:'Jak najłatwiej zapamiętujesz złożone informacje?',o:['Wielokrotne czytanie i przepisywanie','Mapy myśli i kolory','Recytowanie na głos','Ruch i skojarzenia przestrzenne']},
+  {t:'slider',q:'Wolisz materiały wizualne (schematy) czy teksty?', min:'Tekst', max:'Wizualne'},
+  {t:'choice',q:'Przed podjęciem ważnej decyzji…',o:['Analizuję za i przeciw na kartce','Rysuję mapę sytuacji','Rozmawiam i słucham intuicji','Działam – praktyka zweryfikuje']},
+  {t:'slider',q:'Myślisz bardziej systemowo (całość) czy szczegółowo (elementy)?', min:'Detale', max:'Całość'},
+  {t:'choice',q:'Co bardziej Cię fascynuje?',o:['Zrozumienie nowych koncepcji i teorii','Tworzenie tekstów i sztuki','Zbudowanie namacalnego systemu/narzędzia','Rozwiązywanie problemów innych ludzi']},
+  {t:'slider',q:'Gdzie się odnajdujesz na skali zainteresowań?', min:'Humanistyka', max:'Nauki Ścisłe'},
+  {t:'choice',q:'Jak reagujesz na konstruktywną krytykę pracy?',o:['Traktuję to jako chłodne dane do optymalizacji','Biorę do serca, ale szybko adaptuję','Bronię swojej spójnej wizji','Zależy od tego, jak jest przekazana']},
+  {t:'choice',q:'W zespole najczęściej jesteś:',o:['Architektem (planuję strukturę)','Wykonawcą (dowożę detale)','Liderem (popycham do przodu)','Medyatorem (dbam o relacje)']},
+  {t:'slider',q:'Twoje podejście do nowości i zmian?', min:'Bezpieczna Rutyna', max:'Ciągła Nowość'},
+  {t:'slider',q:'Jak podchodzisz do planowania i obowiązków?', min:'Pełen spontan', max:'Metodyczna perfekcja'},
+  {t:'slider',q:'Skąd czerpiesz energię po ciężkim dniu?', min:'Samotność (Intro)', max:'Ludzie (Ekstra)'},
+  {t:'choice',q:'Co Cię najbardziej demotywuje?',o:['Brak logicznego planu i chaos','Rutyna i powtarzalne zadania','Zimne, bezosobowe środowisko pracy','Brak autonomii i mikrozarządzanie']},
+  {t:'slider',q:'Co jest dla Ciebie ważniejsze w wyborze kariery?', min:'Zarobki i stabilność', max:'Pasja i misja'},
+  {t:'choice',q:'Gdy coś (np. system, kod, projekt) nagle przestaje działać:',o:['Logicznie, krok po kroku szukam błędu','Używam intuicji i próbuję szybkich fixów','Szukam rozwiązań u innych / w Google','Zaczynam od nowa z czystą kartą']},
+  {t:'slider',q:'Jak bardzo chcesz rozumieć technologie/narzędzia których używasz?', min:'Tylko by działało', max:'Jak to działa wewnątrz?'},
+  {t:'choice',q:'Jaka forma komunikacji jest dla Ciebie najbardziej naturalna?',o:['Dokładne specyfikacje i liczby','Wizualne schematy i modele','Analogie ze świata realnego','Emocjonalne historie i narracje']},
+  {t:'choice',q:'Czym jest dla Ciebie ostateczny sukces?',o:['Mistrzostwem w wybranej dziedzinie','Zbudowaniem czegoś, co zmieni świat','Wolnością (czasową i finansową)','Stworzeniem głębokich relacji i społeczności']}
+];
+
+let qIdx = 0;
+function renderQ(i) {
+  qIdx = i; const q = CQ[i];
+  document.getElementById('qCtr').textContent = `${i+1} / ${CQ.length}`;
+  document.getElementById('qBarFill').style.width = `${((i+1)/CQ.length)*100}%`;
+  document.getElementById('qBackBtn').style.display = i>0 ? 'block' : 'none';
+  
+  let html = `<div class="question-text">${q.q}</div>`;
+  if (q.t === 'choice') {
+    html += `<div class="options-grid">` + q.o.map((opt, j) => `
+      <button class="option-btn ${qAnswers[i]===j ? 'selected':''}" onclick="selQ(${j})">
+        <div class="opt-radio"></div><span>${opt}</span>
+      </button>`).join('') + `</div>`;
+    document.getElementById('qNextBtn').disabled = qAnswers[i] === undefined;
+  } else {
+    const val = qAnswers[i] || 5;
+    html += `<div class="dslider-labels"><div class="dslider-label">${q.min}</div><div class="dslider-label r">${q.max}</div></div>
+             <input type="range" class="dsl" min="1" max="10" value="${val}" oninput="selQ(this.value, true)">
+             <div class="dval-row"><div class="dval" id="qdVal">${val}</div></div>`;
+    if(qAnswers[i]===undefined) { qAnswers[i] = 5; document.getElementById('qNextBtn').disabled=false; }
+  }
+  document.getElementById('qContainer').innerHTML = html;
+}
+
+function selQ(val, isSlider=false) {
+  if(isSlider){ qAnswers[qIdx] = parseInt(val); document.getElementById('qdVal').textContent=val; }
+  else { 
+    qAnswers[qIdx] = val; 
+    document.querySelectorAll('.option-btn').forEach((b,j) => b.classList.toggle('selected', j===val));
+    setTimeout(nextQ, 350);
+  }
+  document.getElementById('qNextBtn').disabled=false;
+}
+
+function prevQ(){ if(qIdx>0) renderQ(qIdx-1); }
+function nextQ(){ if(qIdx < CQ.length-1) renderQ(qIdx+1); else { showScreen('voiceScreen'); renderVQ(); } }
+
+/* =========================================================
+   STAGE 2: VOICE
+   ========================================================= */
+const VQ = ["Wyobraź sobie, że masz nieograniczony budżet na jeden projekt. Co budujesz i dlaczego?", "Jak tłumaczysz innym skomplikowane rzeczy, żeby Cię zrozumieli?"];
+let vIdx=0;
+let isRec=false, recStart=0, waveInt=null, recog=null;
+
+function startWave(){ document.querySelectorAll('.wbar').forEach(b=>b.classList.add('lit')); waveInt=setInterval(()=>document.querySelectorAll('.wbar').forEach(b=>b.style.height=(Math.random()*38+4)+'px'),80); }
+function stopWave(){ clearInterval(waveInt); document.querySelectorAll('.wbar').forEach(b=>{b.style.height='4px'; b.classList.remove('lit');}); }
+
+function initRecog(){
+  const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR) return null;
+  const r = new SR(); r.lang='pl-PL'; r.continuous=true; r.interimResults=true;
+  r.onresult=(e)=>{ let t=''; for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript; 
+    document.getElementById('transcriptBox').textContent=t; document.getElementById('transcriptBox').classList.add('show');
+    document.getElementById('vNextBtn').disabled=false; 
+  };
+  return r;
+}
+
+function renderVQ(){
+  document.getElementById('vCtr').textContent = `${vIdx+1} / ${VQ.length}`;
+  document.getElementById('vBarFill').style.width = `${((vIdx+1)/VQ.length)*100}%`;
+  document.getElementById('vQuestion').textContent = VQ[vIdx];
+  document.getElementById('transcriptBox').className = 'transcript';
+  document.getElementById('transcriptBox').textContent = '';
+  document.getElementById('micStatus').textContent = 'Kliknij mikrofon i mów (lub pomiń)';
+  document.getElementById('micBtn').classList.remove('recording');
+  document.getElementById('vNextBtn').disabled = true;
+  stopWave(); isRec=false;
+}
+
+function toggleRec(){
+  if(isRec){
+    isRec=false; stopWave(); if(recog) recog.stop();
+    document.getElementById('micBtn').classList.remove('recording');
+    const dur = Math.round((performance.now()-recStart)/1000);
+    const text = document.getElementById('transcriptBox').textContent;
+    const wc = text.trim().split(/\s+/).filter(Boolean).length;
+    document.getElementById('micStatus').textContent = `Nagrano ${dur}s · Słów: ${wc}`;
+    voiceData.push({dur, wc});
+    document.getElementById('vNextBtn').disabled=false;
+  } else {
+    isRec=true; recStart=performance.now();
+    document.getElementById('micBtn').classList.add('recording');
+    document.getElementById('micStatus').textContent = 'Nagrywam... kliknij aby zakończyć.';
+    startWave(); recog = initRecog(); if(recog) recog.start(); else setTimeout(()=>document.getElementById('vNextBtn').disabled=false, 2000);
+  }
+}
+
+function skipVoice() { voiceData.push({dur:0, wc:0}); document.getElementById('vNextBtn').disabled=false; nextVoice(); }
+function nextVoice() { if(isRec)toggleRec(); vIdx++; if(vIdx < VQ.length) renderVQ(); else { showScreen('reflexScreen'); rIdx=0; renderReflex(); } }
+// Generate wavebars HTML once
+document.getElementById('waveform').innerHTML = Array(26).fill('<div class="wbar"></div>').join('');
+
+/* =========================================================
+   STAGE 3: REFLEX & MEMORY
+   ========================================================= */
+const RTASKS = [{t:'si'},{t:'s'},{t:'s'},{t:'mi'},{t:'m'},{t:'m'}];
+const STROOP=[{w:'CZERWONY',c:'#30D158',a:'zielony'},{w:'NIEBIESKI',c:'#FF3B30',a:'czerwony'},{w:'ZIELONY',c:'#0A84FF',a:'niebieski'}];
+const SCOLORS=[{n:'czerwony',h:'#FF3B30'},{n:'zielony',h:'#30D158'},{n:'niebieski',h:'#0A84FF'},{n:'pomarańczowy',h:'#FF9F0A'}];
+let rIdx=0, sTime=0, memPat=[], memSel=[], memPhase='';
+
+function renderReflex(){
+  document.getElementById('rCtr').textContent=`${rIdx+1} / ${RTASKS.length}`;
+  document.getElementById('rBarFill').style.width=`${((rIdx+1)/RTASKS.length)*100}%`;
+  const t = RTASKS[rIdx].t; const c = document.getElementById('reflexContent');
+  document.getElementById('reflexNav').style.display = 'none';
+
+  if(t==='si'){
+    c.innerHTML = `<div class="card"><div class="reflex-lbl">Test Stroopa</div><div class="reflex-instr">Kliknij przycisk z <strong>kolorem czcionki</strong>, a nie znaczeniem słowa!</div><div class="stroop-word" style="color:#30D158;">CZERWONY</div><div style="text-align:center;font-size:0.8rem;color:var(--text-3)">Odp: Zielony</div></div>`;
+    document.getElementById('reflexNav').style.display='flex';
+  } else if(t==='s'){
+    const d = STROOP[Math.floor(Math.random()*STROOP.length)];
+    let opts = [...SCOLORS].sort(()=>Math.random()-.5).slice(0,4);
+    if(!opts.find(x=>x.n===d.a)) opts[3] = SCOLORS.find(x=>x.n===d.a);
+    opts.sort(()=>Math.random()-.5); sTime=performance.now();
+    c.innerHTML = `<div class="card"><div class="reflex-lbl">Jaki to kolor?</div><div class="stroop-word" style="color:${d.c}">${d.w}</div><div class="stroop-opts">${opts.map(o=>`<button class="stroop-btn" style="color:${o.h}" onclick="checkStroop('${o.n}','${d.a}',this)">${o.n}</button>`).join('')}</div></div>`;
+  } else if(t==='mi'){
+    c.innerHTML = `<div class="card"><div class="reflex-lbl">Pamięć Przestrzenna</div><div class="reflex-instr">Zapamiętaj wzór kafelków i odtwórz go.</div><div class="mem-grid" style="opacity:.4;pointer-events:none;">${Array(9).fill('<div class="mtile"></div>').join('')}</div></div>`;
+    document.getElementById('reflexNav').style.display='flex';
+  } else if(t==='m'){
+    memPat=[]; memSel=[]; memPhase='show';
+    while(memPat.length<4){ let r=Math.floor(Math.random()*9); if(!memPat.includes(r)) memPat.push(r); }
+    c.innerHTML = `<div class="card"><div class="reflex-lbl" id="mInstr">Zapamiętaj...</div><div class="mem-grid">${Array(9).fill(0).map((_,i)=>`<div class="mtile" id="mt${i}" onclick="togMem(${i})"></div>`).join('')}</div><button class="btn-primary" style="width:100%;justify-content:center" id="mCheck" onclick="checkMem()" disabled>Sprawdź</button></div>`;
+    setTimeout(()=>{
+      memPat.forEach(i=>document.getElementById(`mt${i}`).classList.add('lit'));
+      setTimeout(()=>{ memPat.forEach(i=>document.getElementById(`mt${i}`).classList.remove('lit')); memPhase='sel'; document.getElementById('mInstr').textContent='Odtwórz wzór'; sTime=performance.now(); }, 1200);
+    }, 400);
+  }
+}
+function checkStroop(ch, cr, btn){
+  const rt = Math.round(performance.now()-sTime); const ok = ch===cr;
+  rResults.push({t:'s', ok, rt}); btn.classList.add(ok?'ok':'bad');
+  document.querySelectorAll('.stroop-btn').forEach(b=>b.style.pointerEvents='none');
+  setTimeout(nextReflex, 800);
+}
+function togMem(i){
+  if(memPhase!=='sel')return; const el=document.getElementById(`mt${i}`);
+  if(memSel.includes(i)){ memSel=memSel.filter(x=>x!==i); el.classList.remove('sel'); }
+  else { memSel.push(i); el.classList.add('sel'); }
+  document.getElementById('mCheck').disabled = memSel.length===0;
+}
+function checkMem(){
+  const rt=Math.round(performance.now()-sTime); const ok = memPat.every(i=>memSel.includes(i)) && memSel.every(i=>memPat.includes(i));
+  rResults.push({t:'m', ok, rt}); document.getElementById('mCheck').disabled=true;
+  memPat.forEach(i=>document.getElementById(`mt${i}`).classList.add(memSel.includes(i)?'ok':'lit'));
+  memSel.forEach(i=>{if(!memPat.includes(i)) document.getElementById(`mt${i}`).classList.add('bad');});
+  setTimeout(nextReflex, 1200);
+}
+function nextReflex(){ rIdx++; if(rIdx<RTASKS.length) renderReflex(); else { showScreen('dilemmaScreen'); dIdx=0; renderDilemma(); } }
+
+/* =========================================================
+   STAGE 4: DILEMMAS & DRAG (Values)
+   ========================================================= */
+const DTASKS = [
+  {t:'slider', q:'Projekt płonie. Termin jest jutro.', min:'Zarywam noc (Perfekcja)', max:'Deleguję (Zarządzanie)'},
+  {t:'slider', q:'Jak chcesz pracować najchętniej?', min:'Sam, w ciszy', max:'W energicznym zespole'},
+  {t:'drag', q:'Co najbardziej cenisz w pracy? (Przeciągnij na podium)', pool:['Pieniądze','Wpływ','Spokój','Rozwój']}
+];
+let dIdx=0, dragItem=null, dragFrom=null, pState={pool:[], placed:{1:null,2:null,3:null,4:null}};
+
+function renderDilemma(){
+  document.getElementById('dCtr').textContent=`${dIdx+1} / ${DTASKS.length}`;
+  document.getElementById('dBarFill').style.width=`${((dIdx+1)/DTASKS.length)*100}%`;
+  const t = DTASKS[dIdx]; const c = document.getElementById('dilemmaContent');
+  if(t.t==='slider'){
+    const val = dAnswers[dIdx]||5;
+    c.innerHTML = `<div class="card"><div class="question-text">${t.q}</div><div class="dslider-labels"><div class="dslider-label">${t.min}</div><div class="dslider-label r">${t.max}</div></div><input type="range" class="dsl" min="1" max="10" value="${val}" oninput="dAnswers[${dIdx}]=parseInt(this.value); document.getElementById('ddVal').textContent=this.value;"><div class="dval-row"><div class="dval" id="ddVal">${val}</div></div></div>`;
+    if(!dAnswers[dIdx]) dAnswers[dIdx]=5;
+  } else {
+    if(!pState.pool.length && !pState.placed[1]) pState.pool = [...t.pool];
+    renderDragBox();
+  }
+}
+function renderDragBox(){
+  document.getElementById('dilemmaContent').innerHTML = `<div class="card"><div class="question-text">${DTASKS[dIdx].q}</div><div class="priority-pool" ondragover="event.preventDefault()" ondrop="dropP(event)">${pState.pool.map(i=>`<div class="pcap" draggable="true" ondragstart="ds(event,'${i}')" ondragend="de(event)">${i}</div>`).join('')}</div><div class="priority-podium">${[1,2,3,4].map(n=>`<div class="pslot" id="ps${n}" ondragover="event.preventDefault();this.classList.add('over')" ondragleave="this.classList.remove('over')" ondrop="dropS(event,${n})"><div class="pslot-num">#${n}</div>${pState.placed[n]?`<div class="pcap placed" draggable="true" ondragstart="ds(event,'${pState.placed[n]}')" ondragend="de(event)">${pState.placed[n]}</div>`:''}</div>`).join('')}</div></div>`;
+}
+function ds(e,i){ dragItem=i; const ent=Object.entries(pState.placed).find(([k,v])=>v===i); dragFrom=ent?ent[0]:'pool'; setTimeout(()=>e.target.style.opacity='.4',10); }
+function de(e){ e.target.style.opacity='1'; }
+function dropS(e,n){
+  e.preventDefault(); document.getElementById(`ps${n}`).classList.remove('over'); if(!dragItem)return;
+  const ex = pState.placed[n];
+  if(dragFrom!=='pool') pState.placed[dragFrom] = ex||null;
+  else { if(ex) pState.pool.push(ex); pState.pool = pState.pool.filter(x=>x!==dragItem); }
+  pState.placed[n] = dragItem; dragItem=null; renderDragBox();
+}
+function dropP(e){
+  e.preventDefault(); if(!dragItem || dragFrom==='pool')return;
+  pState.placed[dragFrom] = null; pState.pool.push(dragItem); dragItem=null; renderDragBox();
+}
+function nextDilemma(){ dIdx++; if(dIdx<DTASKS.length) renderDilemma(); else startAnalysis(); }
+
+/* =========================================================
+   ANALYSIS & RESULTS COMPUTATION
+   ========================================================= */
+const ASTEPS = [
+  {t:'VARK i style poznawcze', s:'#0A84FF'},
+  {t:'Analiza semantyczna i ekspresja mowy', s:'#BF5AF2'},
+  {t:'Kalkulacja szybkości reakcji (Stroop)', s:'#30D158'},
+  {t:'Synteza wartości i priorytetów', s:'#FF9F0A'},
+  {t:'Generowanie ostatecznego Archetypu', s:'#A8A8B8'}
+];
+
+function startAnalysis(){
+  showScreen('analysisScreen');
+  document.getElementById('aSteps').innerHTML = ASTEPS.map((s,i)=>`<div class="astep" id="as${i}"><div class="astep-ico" style="background:${s.s}22; border:1px solid ${s.s}55"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="${s.s}" stroke-width="2"><path d="M5 12l5 5L20 7"/></svg></div><div style="font-size:0.8rem; color:var(--text-2)">${s.t}</div></div>`).join('');
+  let step=0;
+  function go(){
+    if(step>0) document.getElementById(`as${step-1}`).style.opacity = '1';
+    if(step<ASTEPS.length){ document.getElementById(`as${step}`).classList.add('active'); step++; setTimeout(go, 700 + Math.random()*400); }
+    else setTimeout(calcAndShowResults, 600);
+  }
+  go();
+}
+
+function calcAndShowResults(){
+  // 1. Calculate VARK from Q0, Q1, Q2
+  let vis=0, read=0, aud=0, kin=0;
+  if(qAnswers[0]===0) read+=2; else if(qAnswers[0]===1) vis+=3; else if(qAnswers[0]===2) aud+=3; else kin+=3;
+  if(qAnswers[1]===0) read+=2; else if(qAnswers[1]===1) vis+=2; else if(qAnswers[1]===2) aud+=2; else kin+=2;
+  vis += Math.round(qAnswers[2]/2); read += Math.round((10-qAnswers[2])/3);
+  const memR = rResults.filter(r=>r.t==='m'); const memAcc = memR.length ? memR.filter(r=>r.ok).length/memR.length : 0.5;
+  vis += memAcc > 0.6 ? 2 : 0;
+  const vt = vis+read+aud+kin||1;
+  const vark = {Wizualny: Math.round(vis/vt*100), Czytanie: Math.round(read/vt*100), Słuchowy: Math.round(aud/vt*100), Kinestetyczny: Math.round(kin/vt*100)};
+
+  // 2. Personality & Traits
+  const isIntrovert = qAnswers[11] < 5;
+  const isOpen = qAnswers[9] > 6;
+  const isTech = qAnswers[6] > 6 || qAnswers[15] > 7;
+  
+  const stroopR = rResults.filter(r=>r.t==='s');
+  const avgRT = stroopR.length ? Math.round(stroopR.reduce((s,r)=>s+r.rt,0)/stroopR.length) : 0;
+  const isFast = avgRT > 0 && avgRT < 750;
+  const avgWc = voiceData.length ? Math.round(voiceData.reduce((s,v)=>s+v.wc,0)/voiceData.length) : 0;
+  const isExp = avgWc > 15;
+
+  // 3. Archetype Mapping
+  let arch, desc, chips, careers;
+  if(isTech && isFast){
+    arch = "Szybki Inżynier";
+    desc = "Błyskawicznie przetwarzasz dane i rozwiązujesz problemy. Idealne środowisko dla Ciebie to chaos technologiczny, w którym zaprowadzasz porządek.";
+    chips = [{t:'Techniczny',c:'#0A84FF'},{t:'Decyzyjny',c:'#30D158'},{t:'Analityk',c:'#A8A8B8'}];
+    careers = [["Architekt Systemów", 96], ["Inżynier DevOps", 91], ["Data Scientist", 88]];
+  } else if(isTech && isIntrovert){
+    arch = "Analityczny Architekt";
+    desc = "Budujesz mentalne modele zanim napiszesz linijkę kodu. Twoja siła to głęboka praca, precyzja i zrozumienie fundamentów.";
+    chips = [{t:'Systemowy',c:'#BF5AF2'},{t:'Introvert',c:'#0A84FF'},{t:'Precyzyjny',c:'#A8A8B8'}];
+    careers = [["Badacz AI", 97], ["Inżynier ML", 92], ["Cybersecurity Spec", 85]];
+  } else if(!isTech && isExp){
+    arch = "Kreatywny Komunikator";
+    desc = "Twój dar to opowiadanie i łączenie kropek. Tłumaczysz złożone idee na proste komunikaty. Napędza Cię kontakt z ludźmi.";
+    chips = [{t:'Ekspresyjny',c:'#FF9F0A'},{t:'Empatyczny',c:'#30D158'},{t:'Storyteller',c:'#BF5AF2'}];
+    careers = [["UX Researcher", 95], ["Product Manager", 90], ["Brand Strategist", 86]];
+  } else {
+    arch = "Strategiczny Pragmatyk";
+    desc = "Równoważysz logikę z wiedzą o ludziach. Metodycznie realizujesz cele i optymalizujesz procesy. Można na Tobie polegać.";
+    chips = [{t:'Strateg',c:'#A8A8B8'},{t:'Zorganizowany',c:'#FF9F0A'},{t:'Pragmatyk',c:'#30D158'}];
+    careers = [["Project Manager", 94], ["Analityk Biznesowy", 89], ["Konsultant IT", 82]];
+  }
+
+  // 4. Render
+  showScreen('resultsScreen');
+  document.getElementById('resTitle').innerHTML = arch.replace(/(\S+)$/, '<em>$1</em>');
+  document.getElementById('resDesc').textContent = desc;
+  document.getElementById('resChips').innerHTML = chips.map(c=>`<span class="res-chip" style="background:${c.c}22; color:${c.c}; border:1px solid ${c.c}44">${c.t}</span>`).join('');
+  
+  document.getElementById('resRt').innerHTML = `
+    <div class="res-rt-card"><div class="res-rt-val">${avgRT||'—'} ms</div><div style="font-size:0.65rem; color:var(--text-3); margin-top:5px">Czas Reakcji (Stroop)</div></div>
+    <div class="res-rt-card"><div class="res-rt-val">${avgWc||'—'} słów</div><div style="font-size:0.65rem; color:var(--text-3); margin-top:5px">Śr. Ekspresja (Głos)</div></div>
+  `;
+
+  const vc = {'Wizualny':'#0A84FF','Czytanie':'#BF5AF2','Słuchowy':'#FF9F0A','Kinestetyczny':'#30D158'};
+  document.getElementById('resVark').innerHTML = Object.entries(vark).map(([k,v])=>`<div class="res-bar-row"><div style="font-size:0.75rem; width:80px">${k}</div><div class="res-bar-track"><div class="res-bar-fill" style="width:0%; background:${vc[k]}"></div></div><div style="font-size:0.75rem; width:30px; text-align:right; color:${vc[k]}">${v}%</div></div>`).join('');
+  setTimeout(()=>{ document.querySelectorAll('.res-bar-fill').forEach((el,i)=>el.style.width=Object.values(vark)[i]+'%'); }, 300);
+
+  const rc = ['linear-gradient(135deg,#FFD700,#FF9F0A)','linear-gradient(135deg,#C0C0C0,#A8A8A8)','linear-gradient(135deg,#CD7F32,#A0522D)'];
+  document.getElementById('resCareers').innerHTML = careers.map(([n,p],i)=>`<div class="res-career-row"><div class="res-career-rank" style="background:${rc[i]}">${i+1}</div><div style="flex:1; font-size:0.8rem">${n}</div><div style="font-size:0.75rem; font-weight:bold; color:#A8A8B8">${p}%</div></div>`).join('');
+
+  const ins = [
+    {t: avgRT<700?'Błyskawiczne procesowanie':'Głęboka Analiza', d: avgRT<700?'Twoje reakcje są w top 15% - świetnie radzisz sobie pod presją.':'Wolisz przemyśleć i uniknąć błędu niż działać impulsywnie.', c:'#0A84FF'},
+    {t: memAcc>=0.6?'Pamięć Przestrzenna':'Przetwarzanie Liniowe', d: memAcc>=0.6?'Szybko kodujesz wzorce. Mapy myśli to Twoja tajna broń.':'Lepiej radzisz sobie krok po kroku niż z chaosem przestrzennym.', c:'#30D158'},
+    {t: isExp?'Bogata Komunikacja':'Precyzja i Zwięzłość', d: isExp?'Posiadasz naturalny dar opowiadania. Używaj tego w pracy.':'Twoje odpowiedzi są konkretne. Preferujesz fakty ponad narrację.', c:'#BF5AF2'}
+  ];
+  document.getElementById('resInsights').innerHTML = ins.map(i=>`<div class="res-ins-item"><div style="width:12px; height:12px; border-radius:50%; background:${i.c}; margin-top:3px; flex-shrink:0;"></div><div><div style="font-size:0.8rem; font-weight:700; margin-bottom:3px">${i.t}</div><div style="font-size:0.65rem; color:var(--text-3)">${i.d}</div></div></div>`).join('');
+}
+</script>
+</body>
+</html>
